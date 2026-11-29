@@ -7,18 +7,18 @@
 
 ## ⚡ Bắt đầu nhanh (1 lệnh duy nhất)
 
-> 🔒 **Lưu ý:** Repo này ở chế độ **Private**. Người dùng cần được cấp quyền Collaborator trên GitHub và máy đã cấu hình SSH Key hoặc Git Credentials.
+> 🌐 **Public Repo:** Có thể clone trực tiếp qua HTTPS hoặc SSH để cài đặt vào dự án của bạn.
 
 Mở terminal tại thư mục gốc của dự án và chạy **1 dòng duy nhất**:
 
-**Dùng SSH (Khuyên dùng):**
-```powershell
-git clone git@github.com:Sonleeee/Agent-Dev-Kit.git .agents; .\.agents\install.ps1 -Full
-```
-
-**Hoặc dùng HTTPS:**
+**Dùng HTTPS (Khuyên dùng):**
 ```powershell
 git clone https://github.com/Sonleeee/Agent-Dev-Kit.git .agents; .\.agents\install.ps1 -Full
+```
+
+**Hoặc dùng SSH:**
+```powershell
+git clone git@github.com:Sonleeee/Agent-Dev-Kit.git .agents; .\.agents\install.ps1 -Full
 ```
 
 *(Trên macOS / Linux / Git Bash: thay `; .\.agents\` bằng `&& ./.agents/install.ps1 -Full`)*
@@ -62,7 +62,7 @@ lập plan, review độc lập hoặc deploy, hãy nói rõ intent đó hoặc 
 │   ├── devops/                   ← CI/CD pipeline, Docker review
 │   ├── security/                 ← OWASP scan, secret detection
 │   ├── testing/                  ← Test strategy, scenario generator
-│   └── research/                 ← Docs seeker, pattern researcher, deep research, deep research
+│   └── research/                 ← Research hợp nhất (adk-research), web/social harvest (adk-web-harvest), XIA, docs maintenance
 ├── templates/                    ← Output + execution contract + AGENTS.md templates
 ├── docs/                         ← Research/rationale và decisions của kit
 ├── tools/                        ← validate-kit.ps1, evolution_db.py, init-profile.ps1

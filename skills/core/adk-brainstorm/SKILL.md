@@ -91,8 +91,7 @@ record hoặc tài liệu khác khi người dùng yêu cầu.
 
 ## Handoff khi người dùng muốn đi tiếp
 
-- Muốn xác minh hướng theo pattern, thư viện hoặc prior art: `adk-pattern-researcher`
-  hoặc `adk-docs-seeker`.
+- Muốn xác minh hướng theo pattern, thư viện hoặc prior art: `adk-research`.
 - Muốn chốt vấn đề và yêu cầu nghiệp vụ: `adk-business-discovery`.
 - Muốn PRD, Epic hoặc User Stories: `adk-agile-ba`.
 - Muốn chốt approach và chuẩn bị triển khai: `adk-solution-planning`.

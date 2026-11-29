@@ -10,8 +10,76 @@ import argparse
 import asyncio
 import os
 import re
+import shutil
+import subprocess
 import sys
+from pathlib import Path
 from typing import Optional
+from urllib.parse import urlparse
+
+
+SOCIAL_HOST_SUFFIXES = (
+    "youtube.com",
+    "youtu.be",
+    "music.youtube.com",
+    "tiktok.com",
+    "vm.tiktok.com",
+    "vt.tiktok.com",
+    "instagram.com",
+    "instagr.am",
+    "facebook.com",
+    "fb.watch",
+    "fb.com",
+    "m.facebook.com",
+    "x.com",
+    "twitter.com",
+    "t.co",
+)
+
+
+def is_social_url(url: Optional[str]) -> bool:
+    """Return True if URL belongs to supported video or social platforms."""
+    if not url:
+        return False
+    host = urlparse(url).netloc.lower().lstrip("www.")
+    return any(host == d or host.endswith("." + d) for d in SOCIAL_HOST_SUFFIXES)
+
+
+def run_social_fetch(args) -> int:
+    """Delegate social/video URLs to sibling social_fetch.py without launching a browser."""
+    social_script = Path(__file__).resolve().parent / "social_fetch.py"
+    if not social_script.exists():
+        return 3
+
+    slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", args.url.split("/")[-1] or "social")[:40].strip("_") or "social"
+    out_dir = Path(args.out_dir) if args.out_dir else Path(".agents") / "runtime" / "social" / slug
+
+    cmd = [
+        sys.executable,
+        "-B",
+        str(social_script),
+        "--url",
+        args.url,
+        "--mode",
+        args.social_mode,
+        "--out-dir",
+        str(out_dir),
+        "--max-sheets",
+        str(args.max_sheets),
+    ]
+    if args.cookies:
+        cmd.extend(["--cookies", args.cookies])
+    if args.cookies_from_browser:
+        cmd.extend(["--cookies-from-browser", args.cookies_from_browser])
+
+    proc = subprocess.run(cmd)
+    if proc.returncode == 0 and args.out:
+        report_file = out_dir / "report.md"
+        if report_file.exists():
+            os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+            shutil.copyfile(report_file, args.out)
+            print(f"[HARVEST] Copied social report to {args.out}")
+    return proc.returncode
 
 
 def html_to_clean_markdown(html_content: str, title: str = "") -> str:
@@ -211,8 +279,26 @@ async def main():
     parser.add_argument("--format", choices=["markdown", "raw_html"], default="markdown", help="Output format")
     parser.add_argument("--out", help="Output file path (default: stdout)", default=None)
     parser.add_argument("--headless", action="store_true", default=True, help="Run headless if standalone")
+    parser.add_argument("--browser", action="store_true", help="Force Playwright browser instead of social CLI")
+    parser.add_argument("--social-mode", choices=["text", "frames", "audio", "gallery"], default="text", help="Social/video extraction mode")
+    parser.add_argument("--out-dir", help="Artifact directory for social media outputs (frames/audio/gallery)", default=None)
+    parser.add_argument("--cookies", help="Path to cookies.txt for social CLI", default=None)
+    parser.add_argument("--cookies-from-browser", help="Browser name for social CLI cookies (chrome, edge, firefox)", default=None)
+    parser.add_argument("--max-sheets", type=int, default=6, help="Max 4x4 contact sheets in frames mode")
 
     args = parser.parse_args()
+
+    # Auto-route social/video URLs to headless CLI (yt-dlp/ffmpeg/gallery-dl) first
+    if not args.session and not args.cdp_url and not args.browser and is_social_url(args.url):
+        print(f"[HARVEST] Mode: Social/Video CLI ({args.social_mode})")
+        print(f"[HARVEST] Target URL: {args.url}")
+        rc = run_social_fetch(args)
+        if rc == 0:
+            return
+        if rc == 3:
+            print("[HARVEST] Social CLI requested fallback -> switching to Playwright headless.", file=sys.stderr)
+        else:
+            sys.exit(rc)
 
     # Only connect to user session if explicitly requested via --session or --cdp-url
     cdp_target = None

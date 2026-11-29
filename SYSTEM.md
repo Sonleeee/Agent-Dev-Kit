@@ -134,8 +134,8 @@ thay đổi phạm vi yêu cầu của user.
 | User muốn plan riêng hoặc task nhiều nhánh/rủi ro | `adk-solution-planning`; `adk-sdd` cho thiết kế rủi ro cao |
 | User yêu cầu review độc lập | `adk-code-review` |
 | User yêu cầu test strategy/scenario/test authoring | `adk-test-strategy`, `adk-scenario-generator`, `adk-test-authoring`; TDD vẫn diễn ra trong task sửa code |
-| Cập nhật docs theo thay đổi source | `adk-docs-maintenance`; tra cứu nhanh API/docs library dùng `adk-docs-seeker` |
-| So sánh pattern nhanh hoặc Deep Research đa nguồn | `adk-pattern-researcher` (chọn pattern khi code) hoặc `adk-deep-research` (khảo sát chuyên sâu đa nguồn); NotebookLM dùng `adk-notebooklm-research` (thuộc addon `notebooklm`) |
+| Cập nhật docs theo thay đổi source | `adk-docs-maintenance`; tra cứu docs, pattern hoặc deep research dùng `adk-research` |
+| Nghiên cứu docs, pattern, paper hoặc Deep Research | `adk-research` (4 chế độ: Quick Docs, Pattern, Deep Multi-Source, Academic Paper); NotebookLM dùng `adk-notebooklm-research` (addon `notebooklm`) |
 | Soạn commit/PR/changelog | `adk-git-content`; commit/push vẫn chỉ khi user yêu cầu rõ |
 | Deploy, scaffold, retro, kit evolution, ghi vault | Chỉ khi user yêu cầu intent đó; dùng skill/adapter tương ứng và giữ side-effect guard |
 
@@ -154,7 +154,7 @@ maintainer sắp xếp source. Không dùng số lượng skill hay category là
 | `devops/` | CI/CD và Docker review |
 | `security/` | OWASP, secrets, API contract |
 | `testing/` | test strategy và test scenarios |
-| `research/` | docs/library lookup (`adk-docs-seeker`), pattern comparison (`adk-pattern-researcher`), multi-source deep research (`adk-deep-research`), external repo assimilation (`adk-xia`) |
+| `research/` | docs/pattern/deep research & paper (`adk-research`), web & social/video harvest (`adk-web-harvest`), external repo assimilation (`adk-xia`), docs maintenance (`adk-docs-maintenance`) |
 
 Context cache, vault writeback, database inspection, scaffold và kit evolution nằm
 trong addons; các side effect chỉ chạy theo intent rõ ràng. Domain skills riêng của
@@ -173,7 +173,7 @@ Nếu người dùng vẫn gõ lệnh slash legacy theo thói quen hoặc host I
 | `/wf-impl`, `/wf-fix`, `/wf-enhance` | Triển khai code, sửa lỗi hoặc refactor trực tiếp | Thực thi trực tiếp + TDD; `adk-systematic-debugging` |
 | `/wf-xia`, `/xia` | Port / đối chiếu mã nguồn từ external repo | `adk-xia` |
 | `/wf-review`, `/wf-test`, `/wf-docs` | Review độc lập, tạo test, bảo trì tài liệu | `adk-code-review`, `adk-test-authoring`, `adk-docs-maintenance` |
-| `/wf-research`, `/wf-security` | Tra cứu mẫu kiến trúc hoặc quét bảo mật | `adk-pattern-researcher`, `adk-owasp-scan` |
+| `/wf-research`, `/wf-security` | Tra cứu mẫu kiến trúc hoặc quét bảo mật | `adk-research`, `adk-owasp-scan` |
 | `/wf-git`, `/wf-deploy`, `/wf-scaffold` | Tạo commit/PR, deploy, scaffold kiến trúc | `adk-git-content`, `adk-system-design-scaffold` |
 | `/wf-status`, `/wf-retro`, `/wf-evolve` | Theo dõi tiến độ, tối ưu hóa quy tắc/skill | `adk-execution-contract`, `adk-gepa-lite` |
 

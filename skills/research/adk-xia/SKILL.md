@@ -18,8 +18,7 @@ description: Tiếp thu tri thức ngoài (External Intelligence Assimilation): 
   - Khi muốn so sánh cách triển khai giữa external repo và codebase hiện tại để tìm điểm tối ưu.
   - Khi cần sao chép một thuật toán phức tạp nhưng muốn viết lại bằng tech stack nội bộ.
 - **Không dùng khi:**
-  - Tra cứu nhanh docs/API của một thư viện thông thường (hãy dùng `adk-docs-seeker`).
-  - Nghiên cứu khảo sát xu hướng chung đa nguồn (hãy dùng `adk-deep-research`).
+  - Tra cứu docs/API, so sánh pattern hoặc khảo sát xu hướng đa nguồn (hãy dùng `adk-research`).
 
 ---
 

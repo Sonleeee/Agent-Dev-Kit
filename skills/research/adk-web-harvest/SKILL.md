@@ -1,48 +1,49 @@
 ---
 name: adk-web-harvest
 description: |
-  Thu thập và bóc tách dữ liệu web chuyên sâu phục vụ tổng hợp, phân tích và nghiên cứu tri thức.
-  Dùng khi: cào tài liệu/báo cáo web, trích xuất Markdown sạch, bóc tách JSON theo schema.
-  Mặc định chạy ngầm độc lập (Headless), không can thiệp vào trình duyệt người dùng.
-  Trigger: "cào dữ liệu", "crawl web", "thu thập tài liệu", "lấy data để research", "scrape [url]".
+  Thu thập nội dung từ mọi URL (trang web, tài liệu, YouTube, TikTok, IG, FB, X) chạy ngầm
+  thành Markdown, transcript hoặc contact sheet khung hình mà không mở browser người dùng.
+  Trigger: "cào dữ liệu", "crawl web", "scrape [url]", hoặc khi user gửi link web/video/MXH.
 ---
 
-# Web Harvest (Deep Research Data Extractor)
+# Web & Media Harvest — adk-web-harvest
 
 ## Mục tiêu
-Thu thập, bóc tách và tinh chế nội dung web từ một hoặc nhiều URL thành văn bản Markdown sạch (loại bỏ quảng cáo, điều hướng, script) hoặc cấu trúc JSON chuẩn xác, phục vụ nghiên cứu chuyên sâu mà không làm phiền người dùng.
+Một cửa duy nhất biến mọi URL (web thường hoặc video/MXH) thành Markdown sạch, transcript hoặc lưới khung hình contact sheet để agent đọc trực tiếp — chạy ngầm 100%, không bật cửa sổ trình duyệt làm phiền người dùng.
 
 ## Ranh Giới An Toàn (Zero-Disruption Invariants)
-1. **Chạy ngầm mặc định (Headless-First):** 100% tác vụ cào dữ liệu chạy ngầm trong nền. Tuyệt đối không mở cửa sổ trình duyệt đè lên màn hình, không làm phiền trải nghiệm lướt web của người dùng.
-2. **Không can thiệp Chrome cá nhân:** Chỉ kết nối vào phiên Chrome thật khi có chỉ định rõ ràng (`--session` hoặc `--cdp-url`). Nếu là link công khai, luôn dùng trình duyệt độc lập.
-3. **Phát hiện Login Wall minh bạch:** Nếu một trang yêu cầu đăng nhập (bị chuyển hướng sang `/login`), script sẽ thông báo rõ ràng thay vì cố tình hook trái phép vào session người dùng.
+1. **Headless / CLI-First:** Ưu tiên CLI ngầm (`yt-dlp`, `ffmpeg`, `gallery-dl` qua `uvx` nếu cần) cho link MXH/video, và Playwright headless cho web thường.
+2. **Không đụng Chrome cá nhân:** Chỉ gắn `--session` hoặc `--cdp-url` khi người dùng yêu cầu rõ.
+3. **Minh bạch Login Wall:** Nếu gặp tường đăng nhập (thường gặp ở bài viết chữ Facebook / Group kín), báo rõ hoặc chuyển sang `--profile AI_Session` / `--cookies`.
 
-## 3 Chế Độ Thu Thập (Harvest Modes)
+## Tự động định tuyến qua `harvest.py`
 
-### 1. Headless Standalone (Mặc định - Khuyên dùng)
-Dùng cho 95% các trường hợp (bài báo, tài liệu, video, trang tin tức, bài viết public):
+Chỉ cần gọi **1 script** [`scripts/harvest.py`](scripts/harvest.py) — script tự phân loại URL:
+
+### 1. URL Web / Blog / Docs thường (Playwright Headless)
 ```powershell
-python skills/research/adk-web-harvest/scripts/harvest.py --url "<TARGET_URL>" --out ".agents/runtime/output.md"
+python "<skill-dir>/scripts/harvest.py" --url "<TARGET_URL>" --out ".agents/runtime/output.md"
 ```
-- Tốc độ cao (2–4s).
-- Không mở cửa sổ, không popup, 0 ma sát.
+- `--profile "$env:LOCALAPPDATA\Google\Chrome\AI_Session"`: dùng session riêng cho trang cần đăng nhập.
+- `--session`: chỉ đọc tab Chrome đang mở khi người dùng yêu cầu.
 
-### 2. Isolated Profile (Tài khoản riêng cho AI)
-Dùng khi cần cào dữ liệu định kỳ trên các trang sau đăng nhập mà không muốn đụng vào Chrome cá nhân:
+### 2. URL Video & MXH (`youtube`, `tiktok`, `instagram`, `facebook`, `x`)
+`harvest.py` tự động gọi [`scripts/social_fetch.py`](scripts/social_fetch.py) (không bật browser):
+
 ```powershell
-python skills/research/adk-web-harvest/scripts/harvest.py --url "<TARGET_URL>" --profile "$env:LOCALAPPDATA\Google\Chrome\AI_Session" --out ".agents/runtime/output.md"
+# Mặc định (--social-mode text): lấy nhanh metadata, mô tả, chapters và transcript sạch (1-3s)
+python "<skill-dir>/scripts/harvest.py" --url "<VIDEO_OR_SOCIAL_URL>"
+
+# Xem hình ảnh (slide, demo, review, hook): xuất contact sheet lưới 4x4 + mô tả
+python "<skill-dir>/scripts/harvest.py" --url "<VIDEO_URL>" --social-mode frames --max-sheets 4
+
+# Tải audio gốc khi thiếu phụ đề | Tải album ảnh/carousel (IG/X)
+python "<skill-dir>/scripts/harvest.py" --url "<URL>" --social-mode audio
+python "<skill-dir>/scripts/harvest.py" --url "<URL>" --social-mode gallery
+
+# Truyền cookie nếu link FB/IG yêu cầu đăng nhập (hoặc --browser để ép dùng Playwright headless)
+python "<skill-dir>/scripts/harvest.py" --url "<FB_OR_IG_URL>" --cookies "<cookies.txt>"
 ```
 
-### 3. Session-Attached (Chỉ dùng khi người dùng yêu cầu)
-Dùng khi người dùng muốn đọc ngay một tab đang mở trên Chrome của họ:
-```powershell
-python skills/research/adk-web-harvest/scripts/harvest.py --session --url "<TARGET_URL>" --out ".agents/runtime/output.md"
-```
-
-## Quy Trình Thực Hiện
-
-1. **Xác định mục tiêu:** Nhận URL từ người dùng.
-2. **Chạy cào ngầm:** Gọi `harvest.py` ở chế độ standalone mặc định.
-3. **Kiểm tra kết quả:**
-   - Nếu cào thành công: Bóc tách Markdown, tóm tắt luận điểm cốt lõi.
-   - Nếu gặp trang bắt đăng nhập: Báo cho người dùng và đề xuất phương án (tìm nguồn mở thay thế hoặc dùng session).
+- Nếu `social_fetch.py` báo `[FALLBACK_NEEDED]` (ví dụ bài chữ Facebook không có video), `harvest.py` tự chuyển sang Playwright headless.
+- Chỉ dùng subagent `browser` khi cả CLI ngầm lẫn Playwright headless đều bị chặn CAPTCHA/login wall và người dùng đồng ý.

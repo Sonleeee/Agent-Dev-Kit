@@ -49,6 +49,7 @@ phase chỉ vì task có brainstorm, plan hoặc implement.
 *   **Bước 1: Read Plan:** Đọc kỹ bản kế hoạch cài đặt (Plan) và kiến trúc hệ thống đề xuất.
 *   **Bước 2: Design Criticism (Phản biện thiết kế):** Rà soát bản thiết kế theo 4 khía cạnh bảo mật, hiệu năng, sự đồng bộ và độ phức tạp:
     *   *Bảo mật:* "Thiết kế này có nguy cơ bị SQL Injection, IDOR hay lộ dữ liệu nhạy cảm không?"
+    *   *Bất biến & Thứ tự xen kẽ:* "Bất biến cốt lõi của hệ thống là gì? Nếu 2–3 tác nhân đọc trạng thái cùng lúc trước khi ghi (hoặc retry lặp lại), bước nào đang hở cần gộp nguyên tử?"
     *   *Hiệu năng:* "Truy vấn DB trong vòng lặp này có gây lỗi N+1 không? Có cần cache không?"
     *   *Độ phức tạp:* "Giải pháp này có quá phức tạp không? Có thể đơn giản hóa bằng các thư viện/helper có sẵn không?"
     *   *Anti-patterns:* "Thiết kế này có vi phạm nguyên lý SOLID hay quy ước kiến trúc của dự án không?"
@@ -73,6 +74,7 @@ $$\text{CLAIM} \rightarrow \text{EXTRACT} \rightarrow \text{DOUBT} \rightarrow \
     *   *Null pointer:* "Nếu `data` bị null hoặc undefined thì dòng X có gây crash không?"
     *   *Bảo mật:* "Dữ liệu đầu vào ở dòng Z đã được validate chống XSS chưa?"
     *   *Tài nguyên:* "Kết nối DB ở dòng Z đã được giải phóng (dispose) trong block `finally` chưa?"
+    *   *Weak-Invariant & Silent `sorry`:* "Test/assertion có đang đặt lỏng để ép xanh, giới hạn scope quá hẹp (chỉ test 1–2 user), hay dùng mock/skip che mất luồng thật không?"
 *   **Bước 4: RECONCILE (Tái cấu trúc bảo vệ):** Sửa lại code, thêm các kiểm tra an toàn (Guard clauses), try-catch, validate input.
 *   **Bước 5: STOP (Nghiệm thu):** Tự chạy thử test case để chắc chắn code sửa đổi hoạt động hoàn hảo.
 

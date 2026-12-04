@@ -37,7 +37,11 @@ Bản Spec kỹ thuật phải định rõ các nội dung sau (nếu liên quan
 4.  **Validation Rules:**
     - Các luật ràng buộc dữ liệu đầu vào (ví dụ: FluentValidation trong C# hoặc Zod Schema trong JS).
     - Các thông điệp báo lỗi (Error Messages).
-5.  **Shadow Paths & Error Rescue Matrix (Chống chỉ vẽ Happy Path):**
+5.  **Invariants, State Transitions & Shadow Paths (Chống chỉ vẽ Happy Path):**
+    - Với luồng chạm trạng thái quan trọng (tiền, quyền, tồn kho, state machine, ghi đồng thời):
+      - **Core Invariants (1–3 bất biến):** Phát biểu rõ điều tuyệt đối không được sai ở mọi trạng thái (ví dụ: `balance >= 0`, `used_count <= max_uses`).
+      - **Atomic Boundary & Interleaving Trace:** Chỉ rõ bước nào bắt buộc gộp nguyên tử (transaction/lock/optimistic concurrency) và phác họa tối thiểu 1 thứ tự xen kẽ xấu nhất (*Tác nhân A đọc -> B đọc -> A ghi -> B ghi*) để kiểm chứng bất biến không vỡ.
+      - **Model vs. Reality Gap:** Ghi rõ giả định hạ tầng mà spec đang dựa vào (DB isolation level, network timeout, retry trùng).
     - Mọi luồng dữ liệu/API quan trọng phải chỉ rõ cách hệ thống xử lý 4 nhánh bóng tối:
       - `Nil / Null / Missing Input`: Dữ liệu đầu vào hoặc bản ghi phụ thuộc không tồn tại.
       - `Empty / Zero State`: Danh sách rỗng, chuỗi rỗng, hoặc giá trị biên bằng `0`.

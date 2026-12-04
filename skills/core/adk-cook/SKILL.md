@@ -76,7 +76,7 @@ flowchart TD
 
 ### Bước 4: Auto Test (`verifier`)
 - Verifier độc lập thực thi kiểm định xác định: build, typecheck, linter và unit test suite.
-- Chạy domain scanners tương ứng: `ui_slop_auditor.py` cho UI, `vbsec_scanner.py` cho auth/API.
+- Chạy domain scanners tương ứng: `ui_slop_auditor.py` cho UI, `vbsec_scanner.py` cho auth/API, `test_auditor.py` khi có thay đổi file test.
 - Áp dụng Fail-Closed Gate: chỉ cấp `ADMIT` khi có lệnh chạy thực tế và 100% pass.
 
 ### Bước 5: Auto Review (`critic`) — Bỏ qua nếu có `--no-review`

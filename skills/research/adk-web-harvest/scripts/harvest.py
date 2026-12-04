@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Optional
 from urllib.parse import urlparse
@@ -45,7 +46,39 @@ def is_social_url(url: Optional[str]) -> bool:
     return any(host == d or host.endswith("." + d) for d in SOCIAL_HOST_SUFFIXES)
 
 
-def run_social_fetch(args) -> int:
+async def export_profile_cookies_to_netscape(profile_dir: str, cookie_path: Path) -> int:
+    """Extract decrypted cookies from a Playwright persistent profile into Netscape format."""
+    from playwright.async_api import async_playwright
+
+    async with async_playwright() as p:
+        context = await launch_persistent_browser_context(p, profile_dir, headless=True)
+        try:
+            cookies = await context.cookies()
+        finally:
+            await context.close()
+
+    lines = ["# Netscape HTTP Cookie File"]
+    count = 0
+    for c in cookies:
+        domain = (c.get("domain") or "").replace("\r", "").replace("\n", "")
+        name = (c.get("name") or "").replace("\r", "").replace("\n", "")
+        if not domain or not name:
+            continue
+        flag = "TRUE" if domain.startswith(".") else "FALSE"
+        path = (c.get("path") or "/").replace("\r", "").replace("\n", "")
+        secure = "TRUE" if c.get("secure") else "FALSE"
+        exp = int(c.get("expires") or 0)
+        if exp < 0:
+            exp = 0
+        value = (c.get("value") or "").replace("\r", "").replace("\n", "")
+        lines.append(f"{domain}\t{flag}\t{path}\t{secure}\t{exp}\t{name}\t{value}")
+        count += 1
+
+    cookie_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return count
+
+
+async def run_social_fetch(args, profile_dir: Optional[str] = None) -> int:
     """Delegate social/video URLs to sibling social_fetch.py without launching a browser."""
     social_script = Path(__file__).resolve().parent / "social_fetch.py"
     if not social_script.exists():
@@ -67,12 +100,28 @@ def run_social_fetch(args) -> int:
         "--max-sheets",
         str(args.max_sheets),
     ]
-    if args.cookies:
-        cmd.extend(["--cookies", args.cookies])
-    if args.cookies_from_browser:
-        cmd.extend(["--cookies-from-browser", args.cookies_from_browser])
+    tmp_cookie_path: Optional[Path] = None
+    try:
+        if args.cookies:
+            cmd.extend(["--cookies", args.cookies])
+        elif not args.cookies_from_browser and profile_dir and os.path.isdir(profile_dir):
+            with tempfile.NamedTemporaryFile(prefix="adk_cookies_", suffix=".txt", delete=False) as tf:
+                tmp_cookie_path = Path(tf.name)
+            try:
+                count = await export_profile_cookies_to_netscape(profile_dir, tmp_cookie_path)
+                if count > 0:
+                    print(f"[HARVEST] Bridged {count} cookie(s) from profile ({profile_dir})")
+                    cmd.extend(["--cookies", str(tmp_cookie_path)])
+            except Exception as exc:
+                print(f"[WARN] Could not export cookies from profile '{profile_dir}': {exc}", file=sys.stderr)
+        if args.cookies_from_browser:
+            cmd.extend(["--cookies-from-browser", args.cookies_from_browser])
 
-    proc = subprocess.run(cmd)
+        proc = subprocess.run(cmd)
+    finally:
+        if tmp_cookie_path and tmp_cookie_path.exists():
+            tmp_cookie_path.unlink(missing_ok=True)
+
     if proc.returncode == 0 and args.out:
         report_file = out_dir / "report.md"
         if report_file.exists():
@@ -222,26 +271,38 @@ async def get_browser(p, headless: bool = True):
     raise RuntimeError("No suitable browser executable found (checked chrome, msedge, chromium).")
 
 
+async def launch_persistent_browser_context(p, profile_dir: str, headless: bool = True):
+    """Launches a persistent Chromium profile using Chrome/Edge before falling back to bundled Chromium."""
+    last_err = None
+    for ch in ["chrome", "msedge", None]:
+        try:
+            if ch:
+                return await p.chromium.launch_persistent_context(user_data_dir=profile_dir, channel=ch, headless=headless)
+            return await p.chromium.launch_persistent_context(user_data_dir=profile_dir, headless=headless)
+        except Exception as exc:
+            last_err = exc
+            continue
+    raise RuntimeError(f"Failed to launch persistent profile '{profile_dir}' (ensure no other browser window is using it): {last_err}")
+
+
 async def scrape_with_profile(url: str, profile_dir: str, headless: bool = True, selector: Optional[str] = None) -> tuple[str, str]:
     """Scrapes using a persistent user profile (keeps logins/cookies)."""
     from playwright.async_api import async_playwright
 
     async with async_playwright() as p:
-        context = await p.chromium.launch_persistent_context(
-            user_data_dir=profile_dir,
-            channel="chrome",
-            headless=headless,
-        )
-        page = context.pages[0] if context.pages else await context.new_page()
-        await page.goto(url, wait_until="domcontentloaded", timeout=45000)
-        title = await page.title()
-        if selector:
-            element = await page.query_selector(selector)
-            html = await element.inner_html() if element else await page.content()
-        else:
-            html = await page.content()
-        await context.close()
-        return title, html
+        context = await launch_persistent_browser_context(p, profile_dir, headless=headless)
+        try:
+            page = context.pages[0] if context.pages else await context.new_page()
+            await page.goto(url, wait_until="domcontentloaded", timeout=45000)
+            title = await page.title()
+            if selector:
+                element = await page.query_selector(selector)
+                html = await element.inner_html() if element else await page.content()
+            else:
+                html = await page.content()
+            return title, html
+        finally:
+            await context.close()
 
 
 async def scrape_standalone(url: str, headless: bool = True, selector: Optional[str] = None) -> tuple[str, str]:
@@ -292,7 +353,12 @@ async def main():
     if not args.session and not args.cdp_url and not args.browser and is_social_url(args.url):
         print(f"[HARVEST] Mode: Social/Video CLI ({args.social_mode})")
         print(f"[HARVEST] Target URL: {args.url}")
-        rc = run_social_fetch(args)
+        rc = await run_social_fetch(args, profile_dir=args.profile)
+        if rc == 3 and not args.profile and not args.cookies and not args.cookies_from_browser and os.path.isdir(default_profile):
+            print(f"[HARVEST] Social CLI hit auth/fallback -> retrying with isolated profile ({default_profile}).", file=sys.stderr)
+            rc = await run_social_fetch(args, profile_dir=default_profile)
+            if rc == 3:
+                args.profile = default_profile
         if rc == 0:
             return
         if rc == 3:

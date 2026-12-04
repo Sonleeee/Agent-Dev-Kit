@@ -32,7 +32,8 @@ Khi review một bản thiết kế (Spec/ADR/Plan) hoặc một bản diff lớ
 1. 🔴 **Security Attacker (`adk-owasp-scan` / `adk-doubt-critic`):**
    - Luồng dữ liệu từ `Stranger-supplied` (body/query/headers) đi vào hệ thống có thể bị lợi dụng để IDOR, Injection, SSRF, Mass Assignment hay Race Condition ở đâu?
 2. 🟠 **Data & State Corruptor:**
-   - Điều gì xảy ra nếu mạng đứt giữa chừng, tiến trình crash ở dòng thứ $N$, hoặc 2 request đến cùng một mili-giây? Có thiếu transaction, lock hay idempotency không?
+   - Điều gì xảy ra nếu mạng đứt giữa chừng, tiến trình crash ở dòng thứ $N$, hoặc 2–3 request đến cùng một mili-giây? Có tách rời `check` và `update` tạo khe hở race condition, thiếu transaction, lock hay idempotency không?
+   - **Weak-Invariant & Silent `sorry` Audit:** Kiểm tra xem spec/test có đặt bất biến quá lỏng (ví dụ nới ngưỡng để ép xanh), giới hạn phạm vi kiểm thử chỉ cho 1–2 tác nhân (lọt lỗi ở tác nhân thứ 3+), hoặc dùng mock/skip che mất luồng thật không?
 3. 🟡 **API & Backward-Compatibility Consumer (`adk-api-contract-guard`):**
    - Thay đổi này có âm thầm làm gãy client cũ, đổi kiểu dữ liệu trả về, đổi mã lỗi HTTP hoặc phá vỡ caller hiện tại trên CodeGraph không?
 4. 🔵 **Scale & Maintenance Skeptic:**

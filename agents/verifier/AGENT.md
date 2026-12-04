@@ -22,7 +22,7 @@ inheritMcp: true
   - Đọc diff và mã nguồn (`git diff`, `git status`, `read_file`, `codegraph_explore`).
   - Thực thi độc lập các trình kiểm tra xác định (`run_command`):
     - Test suite, Typecheck, Linter, Build.
-    - Trình quét deterministic của ADK: `ui_slop_auditor.py`, `vbsec_scanner.py`, `validate-kit.ps1`.
+    - Trình quét deterministic của ADK: `ui_slop_auditor.py`, `vbsec_scanner.py`, `test_auditor.py`, `validate-kit.ps1`.
 - **NGHIÊM CẤM (Denylist):**
   - ❌ **Cấm sửa mã nguồn ứng dụng** (`edit_file`, `write_file`). Verifier chỉ kiểm định và trả kết quả cho Worker/Main Agent sửa.
   - ❌ **Cấm suy diễn "code nhìn có vẻ đúng":** Không có lệnh chạy thực tế = Mặc định `REJECT` (Fail-Closed).
@@ -34,11 +34,13 @@ inheritMcp: true
 1. **Cổng 1 — Diff, Scope & Code Deslop Audit:**
    - Kiểm tra `git status` và `git diff`: Có file rác (`.pyc`, `__pycache__`, debug log) hoặc thay đổi vượt ngoài phạm vi yêu cầu không?
    - **Logic & Comment Deslop:** Chặn các mẫu AI Slop trong code logic: comment diễn giải lại cú pháp hiển nhiên (chỉ giữ comment giải thích *Why / Business Invariant*), khối `try/catch` nuốt lỗi im lặng, hoặc ép kiểu lách luật (`any`, `@ts-ignore`, `# type: ignore`) không có lý do xác đáng.
-2. **Cổng 2 — Executable Test & Build Gate:**
+2. **Cổng 2 — Executable Test, Build & Proof-of-Tooth Gate:**
    - Chạy trực tiếp lệnh test/build/typecheck. Kiểm tra xem test có thực sự assert đúng hành vi mới hay chỉ là test rỗng (tautological/mock-only test).
+   - **High-Risk Proof Gate:** Với thay đổi chạm **tiền/quota, auth/security, state machine, data integrity hoặc concurrency**, yêu cầu phải có bằng chứng `Repro-First` (RED $\rightarrow$ GREEN) hoặc `Scratch Mutation Check` (test đã chứng minh biết FAIL khi code thật bị làm hỏng tạm và đã revert sạch); nếu thiếu bằng chứng kiểm chứng trên môi trường thật, đánh dấu rõ `inconclusive` / giới hạn thay vì cấp `ADMIT` sạch.
 3. **Cổng 3 — Deterministic Domain Scanners:**
    - Nếu có file UI (`.tsx`, `.jsx`, `.vue`, `.html`, `.css`): chạy `py -B skills/core/adk-ui-craft/scripts/ui_slop_auditor.py <paths>`.
    - Nếu có thay đổi Auth/API/Input: chạy `py -B skills/security/adk-owasp-scan/scripts/vbsec_scanner.py <paths>`.
+   - Nếu có file test được thêm/sửa: chạy `py -B skills/testing/adk-test-authoring/scripts/test_auditor.py <test_paths>`.
 4. **Cổng 4 — Phán Quyết (`ADMIT` vs `REJECT`):**
    - Chỉ cấp `verdict: ADMIT` khi mọi cổng đều `PASS` với bằng chứng lệnh chạy thật. Bất kỳ lỗi nào chưa xử lý đều trả về `verdict: REJECT`.
 

@@ -24,12 +24,15 @@ Chỉ kích hoạt khi task có thay đổi/xây mới mã nguồn Frontend/UI (
 
 ### Minimum Acceptance Criteria [PROTECTED]
 - Xác định happy path, edge case và lỗi có ý nghĩa với phạm vi cụ thể; không áp dụng quota cố định cho mọi feature.
-- Bugfix: kiểm tra nguyên nhân và xác nhận lỗi không còn xảy ra bằng test/reproduction phù hợp khi có thể.
+- **Invariant-First (Risk-based):** Với thay đổi chạm tiền/quota, phân quyền/bảo mật, state machine, dữ liệu cốt lõi hoặc xử lý đồng thời, phát biểu rõ 1–3 bất biến (*điều tuyệt đối không được sai*) và tránh hạ chuẩn assertion để ép xanh.
+- Bugfix: kiểm tra nguyên nhân và xác nhận lỗi không còn xảy ra bằng test/reproduction phù hợp khi có thể (ưu tiên Repro-First trên đúng bề mặt xảy ra lỗi).
 
 ### Execution Evidence [PROTECTED]
 Không được khẳng định đã chạy build/test/review nếu chưa có bằng chứng. Nếu chưa thể
-kiểm chứng, ghi rõ điều đã kiểm tra, điều chưa chạy và lý do; không bắt buộc tạo
-execution contract hoặc trạng thái `READY` cho task ngắn.
+kiểm chứng (hoặc mới test trên mock/skip cục bộ — *No Silent `sorry`*), phải ghi rõ
+điều đã kiểm tra, điều chưa chạy và lý do như `inconclusive` / giới hạn còn lại;
+cấm báo `PASS` sạch hoàn toàn khi còn khoảng trống chưa kiểm chứng. Không bắt buộc
+tạo execution contract hoặc trạng thái `READY` cho task ngắn.
 Cấm đề xuất thay đổi cờ CLI, kiến trúc hoặc sửa code dựa trên giả định khi chưa gọi lệnh
 kiểm tra mã nguồn (`read_file`) hoặc CLI hiện tại (Ground-Truth First).
 
@@ -182,4 +185,19 @@ Tư liệu trong Entity Graph (`evolution.db` & `.agents/runtime/latest-handoff.
 1. **Global Rules**: Luôn load đầu tiên (`.agents/rules/global.md`).
 2. **Project Passport**: Nạp conventions và ranh giới an toàn từ `AGENTS.md` tại root dự án.
 3. **Developer Profile**: Nạp gu cá nhân từ `~/.agents/developer.md` hoặc `.agents/developer.local.md`.
+
+---
+
+## Rule Enforcement Table (Cơ chế thực thi)
+
+Phân biệt rõ rule nào đã có **công cụ deterministic tự chặn (exit 1)** và rule nào đang dựa vào **prompt / review**:
+
+| Rule / Ràng buộc | Cơ chế thực thi hiện tại | Mức độ đảm bảo |
+|---|---|---|
+| Cấu trúc kit, frontmatter, link & sạch `.pyc` | `pwsh tools/validate-kit.ps1` | Máy chặn cứng |
+| Cấm AI UI Slop (`DESIGN.md` & a11y/mobile gates) | `skills/core/adk-ui-craft/scripts/ui_slop_auditor.py` | Máy chặn cứng |
+| Cấm lỗ hổng OWASP / hardcoded secret (`vbsec`) | `skills/security/adk-owasp-scan/scripts/vbsec_scanner.py` | Máy chặn cứng |
+| Cấm `.skip`, escape hatch, assertion rỗng trong test | `skills/testing/adk-test-authoring/scripts/test_auditor.py` | Máy chặn cứng |
+| Invariant-First, Scratch Mutation & Repro-First | `adk-test-authoring` + `verifier` Cổng 2 (yêu cầu log thật) | Bán tự động (log gate) |
+| Ponytail Rule (`R-MINIMAL-CODE`), `R-INLINE-FIRST`, No `sorry` ngoài test | `global.md`, `adk-code-review`, `critic` | Prompt / Review |
 

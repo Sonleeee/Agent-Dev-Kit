@@ -37,13 +37,15 @@ python "<skill-dir>/scripts/harvest.py" --url "<VIDEO_OR_SOCIAL_URL>"
 # Xem hình ảnh (slide, demo, review, hook): xuất contact sheet lưới 4x4 + mô tả
 python "<skill-dir>/scripts/harvest.py" --url "<VIDEO_URL>" --social-mode frames --max-sheets 4
 
-# Tải audio gốc khi thiếu phụ đề | Tải album ảnh/carousel (IG/X)
+# Tải audio gốc & tự động transcribe khi thiếu phụ đề (quét GPU CUDA ưu tiên, fallback CPU) | Tải album ảnh/carousel (IG/X)
 python "<skill-dir>/scripts/harvest.py" --url "<URL>" --social-mode audio
 python "<skill-dir>/scripts/harvest.py" --url "<URL>" --social-mode gallery
 
-# Truyền cookie nếu link FB/IG yêu cầu đăng nhập (hoặc --browser để ép dùng Playwright headless)
+# Truyền cookie hoặc dùng profile riêng AI_Session nếu link FB/IG yêu cầu đăng nhập (hoặc --browser để ép dùng Playwright headless)
+python "<skill-dir>/scripts/harvest.py" --url "<FB_OR_IG_URL>" --profile "$env:LOCALAPPDATA\Google\Chrome\AI_Session"
 python "<skill-dir>/scripts/harvest.py" --url "<FB_OR_IG_URL>" --cookies "<cookies.txt>"
 ```
 
-- Nếu `social_fetch.py` báo `[FALLBACK_NEEDED]` (ví dụ bài chữ Facebook không có video), `harvest.py` tự chuyển sang Playwright headless.
+- Khi dùng `--profile` (hoặc khi `AI_Session` đã tồn tại và `social_fetch.py` gặp login wall `[FALLBACK_NEEDED]`), `harvest.py` tự mở profile đó ở chế độ headless để trích cookie trong memory ra file Netscape tạm cho `yt-dlp` rồi xóa ngay sau khi chạy xong (không cần cài Firefox hay xuất `cookies.txt` thủ công, và không đụng Chrome cá nhân).
+- Nếu `social_fetch.py` vẫn báo `[FALLBACK_NEEDED]` (ví dụ bài chữ Facebook không có video), `harvest.py` tự chuyển sang Playwright headless.
 - Chỉ dùng subagent `browser` khi cả CLI ngầm lẫn Playwright headless đều bị chặn CAPTCHA/login wall và người dùng đồng ý.

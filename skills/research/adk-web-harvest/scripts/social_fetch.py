@@ -7,6 +7,7 @@ without launching an interactive browser UI.
 
 import argparse
 import html as html_lib
+import importlib.util
 import json
 import os
 import re
@@ -284,6 +285,126 @@ def generate_contact_sheets(
     return sheets
 
 
+_TRANSCRIBE_WORKER = r'''
+import os, sys
+from pathlib import Path
+
+audio_path, out_path_str, prefer_gpu_flag = sys.argv[1], sys.argv[2], sys.argv[3]
+out_path = Path(out_path_str)
+prefer_gpu = prefer_gpu_flag == "1"
+
+if prefer_gpu:
+    for sp in sys.path:
+        nvidia_dir = Path(sp) / "nvidia"
+        if nvidia_dir.is_dir():
+            for bin_dir in nvidia_dir.glob("*/bin"):
+                os.environ["PATH"] = str(bin_dir) + os.pathsep + os.environ.get("PATH", "")
+                if hasattr(os, "add_dll_directory"):
+                    os.add_dll_directory(str(bin_dir))
+
+from faster_whisper import WhisperModel
+
+used = ""
+model = None
+if prefer_gpu:
+    try:
+        model = WhisperModel("small", device="cuda", compute_type="float16")
+        probe_segs, _ = model.transcribe(audio_path, vad_filter=True, clip_timestamps="0,5")
+        list(probe_segs)
+        used = "cuda/float16"
+    except Exception as exc:
+        print(f"[WARN] CUDA STT unavailable ({exc}); falling back to CPU int8.", file=sys.stderr, flush=True)
+
+if model is None:
+    threads = min(12, os.cpu_count() or 4)
+    model = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=threads)
+    used = "cpu/int8"
+
+print(f"[INFO] Transcribing with {used} (model=small)...", flush=True)
+segments, info = model.transcribe(
+    audio_path,
+    vad_filter=True,
+    beam_size=2 if used.startswith("cuda") else 1,
+)
+
+count = 0
+with out_path.open("w", encoding="utf-8") as f:
+    f.write(f"# Transcript ({info.language}, {used})\n\n")
+    f.flush()
+    for seg in segments:
+        m, s = divmod(int(seg.start), 60)
+        h, m = divmod(m, 60)
+        ts = f"{h:02d}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
+        text = seg.text.strip()
+        if text:
+            f.write(f"[{ts}] {text}\n")
+            count += 1
+            if count % 25 == 0:
+                f.flush()
+                print(f"[PROGRESS] {ts} ({count} segments)", flush=True)
+
+print(f"[OK] Transcribed {count} segments -> {out_path}", flush=True)
+'''
+
+
+def detect_nvidia_gpu() -> Optional[str]:
+    """Detect an available NVIDIA GPU via nvidia-smi before selecting STT backend."""
+    nvidia_smi = shutil.which("nvidia-smi")
+    if not nvidia_smi:
+        return None
+    try:
+        proc = subprocess.run(
+            [nvidia_smi, "--query-gpu=name", "--format=csv,noheader"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except Exception:
+        return None
+    if proc.returncode != 0:
+        return None
+    gpus = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+    return gpus[0] if gpus else None
+
+
+def transcribe_audio(audio_path: Path, out_dir: Path) -> Optional[Path]:
+    """Transcribe audio with GPU-first faster-whisper, falling back to CPU if no GPU is found."""
+    gpu_name = detect_nvidia_gpu()
+    prefer_gpu = gpu_name is not None
+    if prefer_gpu:
+        print(f"[INFO] GPU detected: {gpu_name} -> prioritizing CUDA STT.")
+    else:
+        print("[INFO] No NVIDIA GPU detected -> falling back to CPU int8 STT.")
+
+    has_local_fw = importlib.util.find_spec("faster_whisper") is not None
+    uv_bin = shutil.which("uv")
+    if has_local_fw and (not prefer_gpu or importlib.util.find_spec("nvidia.cublas") is not None):
+        runner = [sys.executable]
+    elif uv_bin:
+        runner = [uv_bin, "run", "--with", "faster-whisper"]
+        if prefer_gpu:
+            runner.extend(["--with", "nvidia-cublas-cu12", "--with", "nvidia-cudnn-cu12"])
+        runner.append("python")
+    elif has_local_fw:
+        runner = [sys.executable]
+    else:
+        print("[WARN] Skipping STT: faster-whisper and uv are unavailable.", file=sys.stderr)
+        return None
+
+    transcript_path = out_dir / "transcript.md"
+    cmd = runner + ["-c", _TRANSCRIBE_WORKER, str(audio_path), str(transcript_path), "1" if prefer_gpu else "0"]
+    proc = subprocess.run(cmd)
+    if proc.returncode != 0 and prefer_gpu and uv_bin and not has_local_fw:
+        print("[WARN] GPU STT runner failed; retrying with CPU fallback.", file=sys.stderr)
+        cpu_cmd = [uv_bin, "run", "--with", "faster-whisper", "python", "-c", _TRANSCRIBE_WORKER, str(audio_path), str(transcript_path), "0"]
+        proc = subprocess.run(cpu_cmd)
+
+    if proc.returncode != 0 or not transcript_path.exists():
+        print("[WARN] Audio transcription failed; raw audio artifact preserved.", file=sys.stderr)
+        return None
+    return transcript_path
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Headless multi-platform social & video fetcher")
     parser.add_argument("--url", required=True, help="Target social or video URL")
@@ -348,8 +469,14 @@ def main() -> int:
         if code != 0:
             print(f"[ERROR] Audio download failed: {dl_err}", file=sys.stderr)
             return 4
-        for p in sorted(out_dir.glob("audio.*")):
-            extra_artifacts.append(str(p))
+        audio_files = sorted(out_dir.glob("audio.*"))
+        extra_artifacts.extend(str(p) for p in audio_files)
+        if not transcript_text and audio_files:
+            stt_path = transcribe_audio(audio_files[0], out_dir)
+            if stt_path:
+                extra_artifacts.append(str(stt_path))
+                raw_lines = stt_path.read_text(encoding="utf-8", errors="replace").splitlines()
+                transcript_text = "\n".join(line for line in raw_lines if not line.startswith("# Transcript")).strip()
 
     elif args.mode == "frames":
         ffmpeg_cmd = resolve_ffmpeg_cmd()

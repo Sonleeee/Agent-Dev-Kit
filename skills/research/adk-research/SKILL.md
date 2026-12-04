@@ -29,10 +29,11 @@ Chọn đúng độ sâu theo intent — không chạy quy trình nặng cho tra
 
 ## 2. Pattern & Trade-off (So sánh & Chọn hướng)
 
-1. Chốt constraints thực tế (tech stack, quy mô, team, existing patterns).
-2. Khảo sát 2–4 options thực tế (official patterns, framework recommendations, case studies).
-3. Lập bảng so sánh theo tiêu chí (`Complexity`, `Scalability`, `Maintainability`, `Risk`, `Effort`).
-4. Chốt 1 lựa chọn khuyến nghị kèm **evidence + trade-offs + migration path**; tạo ADR ngắn nếu là quyết định kiến trúc lớn.
+1. Chốt constraints thực tế (tech stack, quy mô, team, existing patterns) và **Feynman Framing** (diễn giải lại bài toán cần giải trong 1–2 câu đơn giản để hai bên khớp nhận thức).
+2. Khảo sát 2–4 options thực tế (luôn gồm 1 phương án tối giản dùng thứ sẵn có làm mốc đối chiếu).
+3. **Feynman Distillation:** Trước bảng so sánh, giải thích bản chất cơ chế của các hướng bằng ngôn ngữ đời thường (không buzzword), chỉ rõ phần nào tạo ra 80% giá trị.
+4. Lập bảng so sánh theo tiêu chí (`Complexity`, `Scalability`, `Maintainability`, `Risk`, `Effort`).
+5. Chốt 1 lựa chọn khuyến nghị kèm **evidence + trade-offs + migration path**; kèm **1–2 câu hỏi Socratic** kiểm tra giả định để tránh over-engineering (*"Với quy mô hiện tại, nếu không dùng pattern/thư viện này thì thứ sẵn có có đủ chạy không?"*).
 
 ---
 
@@ -43,9 +44,9 @@ Chọn đúng độ sâu theo intent — không chạy quy trình nặng cho tra
    - *Tầng 1:* Mã nguồn/đặc tả gốc của reference repos.
    - *Tầng 2:* Kho nội bộ (`Obsidian Vault` / `NotebookLM` nếu khả dụng).
    - *Tầng 3:* GitHub Issues, post-mortem, web (dùng `adk-web-harvest` khi cần bóc link dài).
-3. **Mechanism Deconstruction:** Bóc bản chất cơ chế, tách **Signal vs Hype** và **Hidden Costs** (latency, RAM, lock-in).
+3. **Mechanism Deconstruction:** Bóc bản chất cơ chế bằng **Feynman Check** (nếu không giải thích được đơn giản nghĩa là chưa hiểu hết cơ chế), tách **Signal vs Hype** và **Hidden Costs** (latency, RAM, lock-in).
 4. **Adoption Matrix:** Phân loại rõ **Adopt** (lấy cơ chế ngay) / **Trial** (PoC tách biệt) / **Hold-Reject**.
-5. **Provenance:** Mọi nhận định kỹ thuật gắn kèm nguồn; phân biệt **Fact** và **Đề xuất**.
+5. **Provenance & Socratic Fit Check:** Mọi nhận định kỹ thuật gắn kèm nguồn; phân biệt **Fact** và **Đề xuất**. Kết thúc bằng 1–2 câu hỏi Socratic giúp người dùng tự đánh giá mức độ phù hợp thực tế (*Bloom: Evaluating*) trước khi quyết định áp dụng.
 
 ---
 

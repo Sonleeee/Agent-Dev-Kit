@@ -23,46 +23,37 @@ yêu cầu thực hiện, hãy làm theo yêu cầu đó mà không chen thêm p
 
 ## Cách làm
 
-### 1. Đóng khung vừa đủ
+### 1. Đóng khung vừa đủ (Feynman Alignment)
 
-- Dùng yêu cầu, câu trả lời trước đó và ngữ cảnh sẵn có để hiểu mục tiêu,
-  đối tượng, giới hạn và điều người dùng muốn tránh.
-- Nếu đang làm trong một dự án, chỉ xem phần tài liệu hoặc mã nguồn có thể
-  làm thay đổi các ý tưởng được đề xuất. Không quét rộng repo theo mặc định.
-- Nêu giả định quan trọng như giả định; không trình bày chúng như điều người
-  dùng đã xác nhận.
-- Chỉ hỏi khi một thông tin thiếu có thể làm thay đổi đáng kể các hướng đề xuất.
-  Nếu có thể tiếp tục an toàn, nói rõ giả định và đưa ra vòng ý tưởng đầu tiên.
+- Viết lại mục tiêu/bài toán bằng **1–2 câu ngôn ngữ đơn giản (Feynman)** để AI và người dùng khớp hoàn toàn cách hiểu trước khi bung lựa chọn; tránh dùng thuật ngữ mơ hồ.
+- Xác định nhanh **mức độ sâu đang tìm (Bloom Target)**: chỉ cần *Hiểu rõ khái niệm*, *Chạy thử PoC*, hay *Thiết kế triển khai* để tránh nhảy cóc sang giải pháp cồng kềnh.
+- Nếu đang làm trong một dự án, chỉ xem phần tài liệu hoặc mã nguồn có thể làm thay đổi các ý tưởng được đề xuất. Không quét rộng repo theo mặc định.
+- Nêu giả định quan trọng như giả định; không trình bày chúng như điều người dùng đã xác nhận.
+- Chỉ hỏi khi một thông tin thiếu có thể làm thay đổi đáng kể các hướng đề xuất. Nếu có thể tiếp tục an toàn, nói rõ giả định và đưa ra vòng ý tưởng đầu tiên.
 
 ### 2. Mở rộng lựa chọn
 
-- Tạo riêng các hướng khác nhau về cơ chế, phạm vi hoặc cách tiếp cận; không
-  đổi tên cùng một ý tưởng để tạo cảm giác có nhiều lựa chọn.
+- Tạo riêng các hướng khác nhau về cơ chế, phạm vi hoặc cách tiếp cận; không đổi tên cùng một ý tưởng để tạo cảm giác có nhiều lựa chọn.
 - Thường trình bày 2–4 hướng gọn. Điều chỉnh số lượng theo yêu cầu của người dùng.
-- Cân nhắc cả hướng đơn giản hơn, làm từng phần hoặc chưa thay đổi gì khi chúng
-  là lựa chọn thực tế.
-- Không vội chọn một hướng. Chỉ nêu đề xuất tạm thời khi người dùng hỏi,
-  hoặc đã có tiêu chí rõ để so sánh.
+- **Luôn có tối thiểu 1 hướng Tối giản (Minimum Viable / Không thêm abstraction hoặc giữ nguyên hiện trạng)** làm mốc đối chiếu chống over-engineering.
+- Không vội chọn một hướng. Chỉ nêu đề xuất tạm thời khi người dùng hỏi, hoặc đã có tiêu chí rõ để so sánh.
 
 ### 3. Làm rõ khác biệt
 
-Với mỗi hướng, giải thích ngắn:
+Với mỗi hướng, giải thích ngắn bằng ngôn ngữ dễ hiểu:
 
-- Ý tưởng cốt lõi và vấn đề nó nhắm tới.
-- Lợi ích chính.
+- Ý tưởng cốt lõi và vấn đề thật sự nó nhắm tới.
+- Lợi ích chính và chi phí ẩn / độ phức tạp phát sinh.
 - Đánh đổi, rủi ro hoặc giả định cần đúng để hướng đó có hiệu quả.
 
-Chỉ thêm bảng, sơ đồ, ví dụ giao diện hoặc nghiên cứu nguồn bên ngoài khi chúng
-giúp người dùng phân biệt lựa chọn tốt hơn. Không gọi ý tưởng là đã được kiểm
-chứng nếu chưa có bằng chứng.
+Chỉ thêm bảng, sơ đồ, ví dụ giao diện hoặc nghiên cứu nguồn bên ngoài khi chúng giúp người dùng phân biệt lựa chọn tốt hơn. Không gọi ý tưởng là đã được kiểm chứng nếu chưa có bằng chứng.
 
-### 4. Tiếp tục theo phản hồi
+### 4. Tiếp tục theo phản hồi (Socratic Gate nhẹ)
 
 - Để người dùng chọn, sửa, kết hợp hoặc bác bỏ các hướng.
-- Nếu họ muốn tiếp tục khám phá, phát triển vòng ý tưởng tiếp theo dựa trên
-  phản hồi; không lặp lại phần đã thống nhất.
-- Hỏi từng câu ngắn khi cần câu trả lời của người dùng. Không dùng bảng hỏi
-  cố định hoặc hỏi đủ một bộ câu hỏi theo nghi thức.
+- Thay vì chỉ liệt kê thụ động hoặc hỏi dồn một bảng khảo sát, kết thúc mỗi vòng bằng **1–2 câu hỏi Socratic sắc bén** nhắm vào giả định rủi ro nhất hoặc câu hỏi ép thực tế (*"Nếu bỏ bớt phần X thì lõi giá trị còn chạy được không?"*) để người dùng tự kiểm chứng trước khi chốt.
+- Nếu họ muốn tiếp tục khám phá, phát triển vòng ý tưởng tiếp theo dựa trên phản hồi; không lặp lại phần đã thống nhất.
+- Để đào sâu nhận thức hoặc học bài bản một chủ đề mới theo 6 bậc Bloom, handoff sang `adk-thinking-coach` khi người dùng muốn.
 
 ## Đầu ra mặc định
 
@@ -91,6 +82,7 @@ record hoặc tài liệu khác khi người dùng yêu cầu.
 
 ## Handoff khi người dùng muốn đi tiếp
 
+- Muốn tự học sâu, làm rõ bản chất hoặc gỡ rối tư duy theo Bloom/Feynman/Socratic: `adk-thinking-coach`.
 - Muốn xác minh hướng theo pattern, thư viện hoặc prior art: `adk-research`.
 - Muốn chốt vấn đề và yêu cầu nghiệp vụ: `adk-business-discovery`.
 - Muốn PRD, Epic hoặc User Stories: `adk-agile-ba`.

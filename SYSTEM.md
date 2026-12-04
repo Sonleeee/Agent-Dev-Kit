@@ -128,6 +128,7 @@ thay đổi phạm vi yêu cầu của user.
 | Tự chủ trọn gói ("Let him cook", 1 lệnh khép kín) | `adk-cook`; tự động điều phối subagents qua 5 bước đến khi sẵn sàng ship |
 | Port, so sánh hoặc tiếp thu pattern từ repo ngoài | `adk-xia`; phân tích reference repo và chuyển giao code theo chuẩn local |
 | Brainstorm, cần nhiều hướng để cân nhắc | `adk-brainstorm`; kết thúc ở các lựa chọn, không tự sang plan/code |
+| Tự học sâu, làm rõ bản chất hoặc gỡ rối tư duy | `adk-thinking-coach`; dẫn theo Bloom + Feynman + Socratic và 4 lăng kính tư duy |
 | Bug chưa rõ nguyên nhân hoặc nhiều layer | `adk-systematic-debugging`; bug hiển nhiên, phạm vi hẹp thì sửa trực tiếp |
 | Mục tiêu nghiệp vụ chưa rõ và user muốn chốt yêu cầu | `adk-business-discovery` |
 | PRD, Epic, Stories hoặc AC | `adk-agile-ba` |

@@ -115,8 +115,8 @@ def clean_vtt_to_text(vtt_path: Path) -> str:
     return "\n".join(lines_out)
 
 
-def pick_best_vtt(sub_dir: Path, preferred_langs: Tuple[str, ...] = ("vi", "en")) -> Optional[Path]:
-    """Select the cleanest available VTT subtitle file preferring vi then en."""
+def pick_best_vtt(sub_dir: Path, preferred_langs: Tuple[str, ...] = ("vi", "vi-orig", "en-orig", "en")) -> Optional[Path]:
+    """Select the cleanest available VTT subtitle file preferring vi then original en."""
     vtts = sorted(sub_dir.glob("*.vtt"))
     if not vtts:
         return None
@@ -158,12 +158,16 @@ def fetch_metadata_and_subs(
         yt_dlp_cmd
         + [
             "--skip-download",
+            "--no-simulate",
+            "--ignore-errors",
             "--write-subs",
             "--write-auto-subs",
             "--sub-langs",
-            "vi.*,vi,en.*,en",
+            "vi,vi-orig,en-orig,en",
             "--sub-format",
             "vtt",
+            "--sleep-subtitles",
+            "1",
             "--dump-single-json",
             "--no-warnings",
             "-o",
@@ -173,12 +177,16 @@ def fetch_metadata_and_subs(
         + [url]
     )
     code, out, err = run_cmd(cmd)
-    if code != 0 or not out.strip():
-        return None, None, err.strip() or out.strip()
+    if not out.strip():
+        return None, None, err.strip() or f"yt-dlp exited with code {code}"
     try:
         meta = json.loads(out.splitlines()[-1])
     except json.JSONDecodeError:
-        return None, None, f"Failed to parse yt-dlp JSON output.\n{err.strip()}"
+        return None, None, err.strip() or f"Failed to parse yt-dlp JSON output (exit {code})."
+    if not isinstance(meta, dict):
+        return None, None, err.strip() or f"yt-dlp returned no metadata (exit {code})."
+    if code != 0 and err.strip():
+        print(f"[WARN] yt-dlp subtitle warning (exit {code}): {err.strip()}", file=sys.stderr)
     vtt_file = pick_best_vtt(out_dir)
     return meta, vtt_file, ""
 
@@ -367,6 +375,57 @@ def detect_nvidia_gpu() -> Optional[str]:
     return gpus[0] if gpus else None
 
 
+_STT_VENV_DIR = Path.home() / ".cache" / "adk-web-harvest" / "stt-venv"
+_STT_CPU_DEPS = ("faster-whisper==1.2.1", "ctranslate2==4.9.2")
+_STT_GPU_DEPS = ("nvidia-cublas-cu12==12.9.2.10", "nvidia-cudnn-cu12==9.29.0.40")
+
+
+def _has_module(module_name: str) -> bool:
+    """Safely check whether a module can be imported in the current Python."""
+    try:
+        return importlib.util.find_spec(module_name) is not None
+    except ModuleNotFoundError:
+        return False
+
+
+def _venv_python(venv_dir: Path) -> Path:
+    """Return the Python executable path inside a virtualenv."""
+    return venv_dir / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
+def _probe_stt_python(py_exe: Path, require_gpu: bool) -> bool:
+    """Return True if py_exe can import faster_whisper (and CUDA libs when required)."""
+    if not py_exe.exists():
+        return False
+    check = "import faster_whisper"
+    if require_gpu:
+        check += ", nvidia.cublas, nvidia.cudnn"
+    proc = subprocess.run([str(py_exe), "-c", check], capture_output=True)
+    return proc.returncode == 0
+
+
+def _ensure_stt_venv(uv_bin: str, prefer_gpu: bool) -> Optional[Path]:
+    """Ensure a dedicated, version-pinned STT virtualenv exists and return its Python."""
+    py_exe = _venv_python(_STT_VENV_DIR)
+    if _probe_stt_python(py_exe, require_gpu=prefer_gpu):
+        return py_exe
+
+    _STT_VENV_DIR.parent.mkdir(parents=True, exist_ok=True)
+    if not py_exe.exists():
+        venv_proc = subprocess.run([uv_bin, "venv", str(_STT_VENV_DIR)])
+        if venv_proc.returncode != 0 or not py_exe.exists():
+            return None
+
+    deps = list(_STT_CPU_DEPS) + (list(_STT_GPU_DEPS) if prefer_gpu else [])
+    install_proc = subprocess.run([uv_bin, "pip", "install", "--python", str(py_exe), *deps])
+    if install_proc.returncode != 0 and prefer_gpu:
+        print("[WARN] GPU STT package install failed; retrying CPU-only pinned deps.", file=sys.stderr)
+        install_proc = subprocess.run([uv_bin, "pip", "install", "--python", str(py_exe), *_STT_CPU_DEPS])
+    if install_proc.returncode != 0:
+        return None
+    return py_exe
+
+
 def transcribe_audio(audio_path: Path, out_dir: Path) -> Optional[Path]:
     """Transcribe audio with GPU-first faster-whisper, falling back to CPU if no GPU is found."""
     gpu_name = detect_nvidia_gpu()
@@ -376,27 +435,29 @@ def transcribe_audio(audio_path: Path, out_dir: Path) -> Optional[Path]:
     else:
         print("[INFO] No NVIDIA GPU detected -> falling back to CPU int8 STT.")
 
-    has_local_fw = importlib.util.find_spec("faster_whisper") is not None
+    has_local_fw = _has_module("faster_whisper")
+    has_local_gpu = _has_module("nvidia.cublas") and _has_module("nvidia.cudnn")
     uv_bin = shutil.which("uv")
-    if has_local_fw and (not prefer_gpu or importlib.util.find_spec("nvidia.cublas") is not None):
+
+    runner: Optional[List[str]] = None
+    if has_local_fw and (not prefer_gpu or has_local_gpu):
         runner = [sys.executable]
     elif uv_bin:
-        runner = [uv_bin, "run", "--with", "faster-whisper"]
-        if prefer_gpu:
-            runner.extend(["--with", "nvidia-cublas-cu12", "--with", "nvidia-cudnn-cu12"])
-        runner.append("python")
-    elif has_local_fw:
+        venv_py = _ensure_stt_venv(uv_bin, prefer_gpu=prefer_gpu)
+        if venv_py:
+            runner = [str(venv_py)]
+    if runner is None and has_local_fw:
         runner = [sys.executable]
-    else:
+    if runner is None:
         print("[WARN] Skipping STT: faster-whisper and uv are unavailable.", file=sys.stderr)
         return None
 
     transcript_path = out_dir / "transcript.md"
     cmd = runner + ["-c", _TRANSCRIBE_WORKER, str(audio_path), str(transcript_path), "1" if prefer_gpu else "0"]
     proc = subprocess.run(cmd)
-    if proc.returncode != 0 and prefer_gpu and uv_bin and not has_local_fw:
+    if proc.returncode != 0 and prefer_gpu:
         print("[WARN] GPU STT runner failed; retrying with CPU fallback.", file=sys.stderr)
-        cpu_cmd = [uv_bin, "run", "--with", "faster-whisper", "python", "-c", _TRANSCRIBE_WORKER, str(audio_path), str(transcript_path), "0"]
+        cpu_cmd = runner + ["-c", _TRANSCRIBE_WORKER, str(audio_path), str(transcript_path), "0"]
         proc = subprocess.run(cpu_cmd)
 
     if proc.returncode != 0 or not transcript_path.exists():

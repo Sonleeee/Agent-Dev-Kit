@@ -5,11 +5,28 @@
 **Scope:** BE / FE / BE+FE
 
 ## Problem
-[1-2 cau]
+[1-2 câu mô tả nỗi đau gốc]
+
+## BABOK Layers & Gaps (Known / Unknown)
+| Layer | Status (`Full / Partial / Empty`) | Known (kèm nguồn) | Unknown / Cần hỏi |
+|---|---|---|---|
+| Business (Mục tiêu / KPI) | | | |
+| Stakeholder (Ai dùng / đau) | | | |
+| Solution / Functional (Hành vi / Scope) | | | |
+| Non-Functional / Constraints | | | |
+| Transition / System Impact | | | |
 
 ## Scope
 - In: [item]
 - Out: [item]
+
+## Confirmed Decisions (Source Traceability)
+| # | Quyết định đã chốt | Nguồn (`[User]`, `[Code: path:line]`, `[Docs]`) |
+|---|---|---|
+| 1 | | |
+
+## Defaults Pending Sign-off (Các mặc định cần chốt)
+- [ ] `D1:` [Mặc định đề xuất — chưa duyệt thì không đưa vào spec/code]
 
 ## Risks
 - [risk 1]

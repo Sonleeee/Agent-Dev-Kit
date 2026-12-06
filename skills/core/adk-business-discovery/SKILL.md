@@ -17,9 +17,12 @@ Skill này có thể chạy từ mô tả của người dùng, nhưng chỉ kí
 
 ## Cách làm
 
-### 1. Chốt vấn đề & Premise Challenge (Thách thức tiền đề)
+### 1. Chốt vấn đề, BABOK Gaps & Premise Challenge
 
-Viết lại vấn đề bằng 1–2 câu. Trước khi bàn giải pháp, kiểm tra nhanh xem yêu cầu đang mô tả **nỗi đau gốc (pain)** hay chỉ là một **tính năng bề mặt**. Khi bài toán sản phẩm/nghiệp vụ còn rộng hoặc mơ hồ, chọn lọc từ **6 Câu hỏi Ép Thực Tế (6 YC Forcing Questions)** để hỏi tối đa 3 câu đắt giá nhất (chỉ hỏi điều có thể đổi phạm vi, hành vi người dùng hoặc tiêu chí chấp nhận):
+Viết lại vấn đề bằng 1–2 câu. Trước khi bàn giải pháp hoặc đặt câu hỏi:
+- Kiểm tra nhanh xem yêu cầu đang mô tả **nỗi đau gốc (pain)** hay chỉ là một **tính năng bề mặt**.
+- **Bảng kiểm 5 lớp BABOK & Known/Unknown:** Rà thông tin đã có (từ prompt, `AGENTS.md`, code/docs) theo 5 lớp (`Business` → `Stakeholder` → `Solution/Functional` → `Non-Functional/Constraints` → `Transition/Impact`), đánh dấu `Full / Partial / Empty` và tách rõ `Known` vs `Unknown`.
+- **Cấm hỏi lại điều đã có trong `Known`.** Khi bài toán còn rộng hoặc có lớp `Partial / Empty`, chọn lọc từ **6 Câu hỏi Ép Thực Tế (6 YC Forcing Questions)** để hỏi tối đa 3 câu đắt giá nhất nhắm thẳng vào phần `Unknown` (chỉ hỏi điều có thể đổi phạm vi, hành vi người dùng hoặc tiêu chí chấp nhận):
 1. **Demand Reality:** Ai đang thực sự cần điều này ngay bây giờ và bằng chứng là gì?
 2. **Status Quo:** Hiện tại người dùng đang làm thủ công hoặc dùng workaround gì để giải quyết?
 3. **Desperate Specificity:** Kịch bản cụ thể nhất mà giải pháp hiện tại làm họ thất vọng là gì?
@@ -37,14 +40,15 @@ Xác định rõ:
   - `Hold Scope` (Khóa chặt phạm vi hiện tại, tập trung độ bền và chất lượng tối đa).
   - `Scope Reduction` (Cắt gọt tối đa về đúng *Narrowest Wedge / MVP*).
 
-### 3. Rủi ro và ràng buộc
+### 3. Rủi ro, ràng buộc & Mặc định cần chốt
 
-Liệt kê các rủi ro, ràng buộc và edge case nghiệp vụ đáng kể.
+- Liệt kê các rủi ro, ràng buộc và edge case nghiệp vụ đáng kể.
+- Mọi giả định tạm đề xuất mà người dùng chưa xác nhận phải tách riêng thành mục **`Defaults Pending Sign-off` (`D1, D2...`)**; không tự đưa vào spec/code khi chưa được chốt.
 
-### 4. Câu hỏi và giả định
+### 4. Truy vết nguồn & Câu hỏi còn mở
 
-Chỉ ghi câu hỏi còn mở và giả định đang dùng. Không ép user phải qua bước lập kế hoạch riêng (`adk-solution-planning`) nếu
-họ đã yêu cầu làm luôn và không còn quyết định cần họ chốt.
+- Gắn nguồn rõ cho từng quyết định đã chốt (`[User]`, `[Code: path:line]`, `[Docs]`) để không trộn suy đoán của agent với điều đã xác nhận.
+- Chỉ ghi câu hỏi còn mở và giả định đang dùng. Không ép user phải qua bước lập kế hoạch riêng (`adk-solution-planning`) nếu họ đã yêu cầu làm luôn và không còn quyết định cần họ chốt.
 
 ### 5. Ảnh hưởng kỹ thuật nếu đã biết
 
@@ -56,9 +60,7 @@ Chỉ đánh dấu trạng thái API/data contract nếu thông tin đã có:
 
 ## Đầu ra
 
-Trình bày gọn trong hội thoại. Chỉ tạo clarify record bằng template
-`templates/clarify-record.md.template` khi người dùng yêu cầu artifact hoặc task
-cần lưu lại quyết định.
+Trình bày gọn trong hội thoại. Tạo hoặc cập nhật file tại `.agents/runtime/<task-id>/clarify-record.md` theo template `templates/clarify-record.md.template` khi người dùng yêu cầu artifact, task cần lưu quyết định, hoặc trao đổi discovery kéo dài nhiều lượt (làm bộ nhớ neo để tránh trôi ngữ cảnh).
 
 ## Guardrails
 

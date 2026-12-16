@@ -1,6 +1,6 @@
 ---
 name: adk-thinking-coach
-description: Dẫn dắt tự học sâu và làm rõ tư duy cùng AI bằng Bloom's Taxonomy, Feynman Technique, Socratic Method và 4 lăng kính tư duy (Phân tích, Phản biện, Hệ thống, Sáng tạo) để hiểu bản chất, tránh mơ hồ và over-engineering.
+description: Dẫn dắt người dùng tự học sâu, tự giải thích một khái niệm hoặc nhìn bài toán qua một lăng kính tư duy. Dùng Bloom, Feynman và Socratic để phát triển khả năng suy luận của người dùng.
 ---
 
 # Thinking & Learning Coach — adk-thinking-coach

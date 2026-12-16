@@ -1,6 +1,6 @@
 """
 ADK Session Curator - Transcript Parser & Stream Extractor
-Parses Antigravity transcript.jsonl into turn-by-turn interaction trajectory.
+Parses Antigravity transcripts and Codex rollouts into interaction trajectories.
 """
 
 from __future__ import annotations
@@ -118,13 +118,15 @@ def clean_user_message(content: str) -> str:
     return text.strip()
 
 
-def parse_transcript(transcript_path: Path) -> dict[str, Any]:
+def parse_transcript(
+    transcript_path: Path, *, codex_session_id: str | None = None
+) -> dict[str, Any]:
     """Parse transcript.jsonl into structured User <-> Agent interaction trajectory."""
     if not transcript_path.exists():
         raise FileNotFoundError(f"Transcript not found: {transcript_path}")
 
-    conv_id = transcript_path.parent.parent.parent.name
-    if not conv_id or len(conv_id) < 8:
+    conv_id = codex_session_id or transcript_path.parent.parent.parent.name
+    if not codex_session_id and len(conv_id) < 8:
         conv_id = transcript_path.stem
 
     user_messages: list[str] = []
@@ -140,7 +142,7 @@ def parse_transcript(transcript_path: Path) -> dict[str, Any]:
     total_turns = 0
 
     with transcript_path.open("r", encoding="utf-8", errors="replace") as f:
-        for line in f:
+        for line_number, line in enumerate(f, start=1):
             line = line.strip()
             if not line:
                 continue
@@ -148,6 +150,49 @@ def parse_transcript(transcript_path: Path) -> dict[str, Any]:
                 obj = json.loads(line)
             except Exception:
                 continue
+
+            if not isinstance(obj, dict):
+                continue
+            if codex_session_id:
+                payload = obj.get("payload")
+                if not isinstance(payload, dict):
+                    continue
+                kind = payload.get("type")
+                if obj.get("type") == "event_msg" and kind == "token_count":
+                    usage = (payload.get("info") or {}).get("total_token_usage") or {}
+                    total_tokens = max(total_tokens, usage.get("total_tokens") or 0)
+                    continue
+                if obj.get("type") != "response_item":
+                    continue
+                if kind == "message" and payload.get("role") in ("user", "assistant"):
+                    is_user = payload["role"] == "user"
+                    metadata = payload.get("internal_chat_message_metadata_passthrough") or {}
+                    content_kinds = metadata.get("content_item_kinds") or []
+                    if is_user and content_kinds and "user.text" not in content_kinds:
+                        continue
+                    content = "\n".join(
+                        part["text"] for part in payload.get("content") or []
+                        if isinstance(part, dict) and isinstance(part.get("text"), str)
+                    )
+                    if is_user and (
+                        not content or content.startswith(("# AGENTS.md instructions", "<environment_context>"))
+                    ):
+                        continue
+                    obj = {
+                        "type": "USER_INPUT" if is_user else "PLANNER_RESPONSE",
+                        "source": "USER_EXPLICIT" if is_user else "MODEL",
+                        "content": content,
+                        "step_index": line_number,
+                    }
+                elif kind in ("function_call", "custom_tool_call"):
+                    obj = {
+                        "type": "PLANNER_RESPONSE",
+                        "source": "MODEL",
+                        "step_index": line_number,
+                        "tool_calls": [{"name": payload.get("name"), "arguments": payload.get("arguments")}],
+                    }
+                else:
+                    continue
 
             msg_type = obj.get("type")
             source = obj.get("source")
@@ -224,8 +269,8 @@ def parse_transcript(transcript_path: Path) -> dict[str, Any]:
                                     current_turn["files_touched"].append(norm_file)
 
                     # 2. Detect Observed Commands (run_command)
-                    if tool_name == "run_command" and isinstance(args, dict):
-                        cmd_line = str(args.get("CommandLine") or args.get("command") or "").strip().strip('"')
+                    if tool_name in ("run_command", "shell_command", "exec_command") and isinstance(args, dict):
+                        cmd_line = str(args.get("CommandLine") or args.get("command") or args.get("cmd") or "").strip().strip('"')
                         summary_label = str(args.get("toolSummary") or "").strip().strip('"')
                         if cmd_line:
                             cmd_entry = {

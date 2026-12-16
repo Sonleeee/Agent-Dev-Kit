@@ -1,9 +1,18 @@
 ---
 name: adk-gepa-lite
-description: Đề xuất và đánh giá có kiểm soát thay đổi cho skill, workflow hoặc rule khi maintainer yêu cầu. Dựa trên trace có evidence; không tự sửa file hoặc chạy sau mỗi task.
+description: Đánh giá skill, workflow hoặc rule của ADK khi maintainer muốn biết nên giữ hay cập nhật. Dùng ca có đầu ra quan sát được để kiểm tra định tuyến, chất lượng thực hiện và so sánh giữa các đợt. Khi cần, đề xuất biến thể dựa trên bằng chứng.
 ---
 
 # adk-gepa-lite — Evolutionary Optimization Engine
+
+## Khi maintainer muốn biết skill nào cần cập nhật
+
+1. Chọn nhóm skill gắn với công việc hiện tại. Tìm trong các lượt gần đây một ví dụ làm đúng, một lần người dùng phải sửa hướng và một tình huống dễ gọi nhầm skill. Đọc cả prompt, ngữ cảnh có trước và phản hồi thực tế ở lượt đó. Có thể bổ sung ca giả lập khi thiếu trace. Ghi rõ nguồn mỗi ca.
+2. Trước khi xem kết quả, ghi prompt, dữ kiện đầu vào, các cách xử lý chấp nhận được (kể cả làm trực tiếp) và dấu hiệu quan sát được để chấm. Giữ một số ca cố định giữa các đợt và thêm ca mới khi nhu cầu thay đổi. Bộ ca khởi đầu cho nhóm skill hội thoại nằm trong [ca đánh giá hội thoại](references/conversation-cases.md).
+3. Chấm hai câu hỏi riêng. **Chọn đúng lúc?** Đối chiếu skill thực sự được gọi với ý định ở lượt đó. **Làm được việc?** Đối chiếu câu trả lời, hành động hoặc artifact với tiêu chí của ca. Mỗi mục ghi đạt, trượt hoặc chưa quan sát được, kèm bằng chứng. Thiếu log gọi skill vẫn có thể chấm đầu ra. Đọc mô tả skill chỉ cho phép nhận xét về hướng dẫn.
+4. Khi so hai bản, chạy lại cùng prompt và dữ kiện trong các phiên sạch có cùng model, host, công cụ và quyền. Để agent tự chọn skill như khi làm việc thật. Chỉ đưa đầu vào ca cho agent chạy thử. Nếu cần biết riêng giá trị của hướng dẫn, chạy cùng ca khi có và khi thiếu skill. Nếu chỉ có trace lịch sử, ghi kết quả quan sát và để trống phần so sánh chưa chạy.
+5. Lưu một báo cáo theo đợt trong `.agents/runtime/<task-id>/skill-eval.md`. Ghi ngày, nhu cầu đang đánh giá, phiên bản kit/skill (commit và diff nếu có), model/host nếu biết, mã từng ca, hai kết quả và bằng chứng. Ở đợt sau, dẫn lại báo cáo trước và so từng ca chung. Báo riêng kết quả trên ca mới. Nêu rõ số ca chấm được trên tổng số.
+6. Kết luận theo skill. **Giữ** khi các ca đại diện vẫn đạt. **Sửa** khi có ca trượt với bằng chứng và xác định được hướng dẫn hoặc quy tắc định tuyến liên quan. Nêu thay đổi nhỏ nhất và ca cần chạy lại. **Thu thêm bằng chứng** khi chưa phân biệt được lỗi skill với lỗi model, công cụ hoặc thiếu dữ kiện. Dừng ở báo cáo nếu maintainer chỉ yêu cầu đánh giá. Dùng quy trình tạo biến thể bên dưới khi cần so nhiều cách sửa.
 
 ## Tổng quan
 

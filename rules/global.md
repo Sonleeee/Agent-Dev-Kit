@@ -175,16 +175,18 @@ Tư liệu trong Entity Graph (`evolution.db` & `.agents/runtime/latest-handoff.
 ## Nhóm 6 — Autonomous Evolution & Dev Style [PROTECTED]
 
 ### R-AUTONOMOUS-DEV-STYLE — Tự giác thích ứng và ghi nhận phong cách Dev [PROTECTED]
-- **Tự giác nạp gu code:** Đầu mỗi phiên làm việc, luôn ưu tiên đọc `~/.agents/developer.md` (hoặc `.agents/developer.local.md`) để tuân thủ phong cách giao tiếp, tech stack và quy ước của Developer.
+- **Tự giác nạp gu code:** Đọc `~/.agents/developer.md` hoặc `.agents/developer.local.md` khi phong cách giao tiếp hoặc quy ước cá nhân ảnh hưởng đến task.
 - **Tự động bắt Preference:** Khi Developer đưa ra góp ý chỉnh sửa phong cách, chỉ dẫn công nghệ hoặc quy ước mới trong lúc chat, Agent có thể chủ động ghi nhận vào `evolution.db` và profile cá nhân mà không bắt người dùng phải gọi workflow thủ công.
 - **Lifecycle Hook Curator:** Sau mỗi phiên làm việc hoặc khi luồng tác vụ kết thúc, hệ thống hook ngầm (`tools/session_curator.py`) tự động trích xuất Session Summary, Dev Preferences, Friction Points và Entity Graph Guardrails vào `~/.adk/evolution.db` cùng `.agents/runtime/latest-handoff.md`.
 
 ---
 
 ## Cách AI đọc rules
-1. **Global Rules**: Luôn load đầu tiên (`.agents/rules/global.md`).
-2. **Project Passport**: Nạp conventions và ranh giới an toàn từ `AGENTS.md` tại root dự án.
-3. **Developer Profile**: Nạp gu cá nhân từ `~/.agents/developer.md` hoặc `.agents/developer.local.md`.
+1. **Project Passport.** Bắt đầu từ `AGENTS.md` tại root dự án để biết phạm vi, quy ước và cách tra hướng dẫn của kit.
+2. **Global Rules.** Mọi rule vẫn áp dụng theo phạm vi đã định. Đọc mục liên quan trước khi thực hiện hành động thuộc phạm vi rule, hoặc trước khi quyết định rule có áp dụng hay không nếu còn nghi ngờ. Đây là `rules/global.md` trong repo kit và `.agents/rules/global.md` trong dự án đã cài kit.
+3. **Developer Profile.** Đọc `~/.agents/developer.md` hoặc `.agents/developer.local.md` khi phong cách giao tiếp hoặc quy ước cá nhân ảnh hưởng đến task.
+
+Thời điểm đọc tài liệu giữ nguyên thứ tự ưu tiên của quy tắc khi có xung đột. Áp dụng các mục `[PROTECTED]` cho mọi hành động thuộc phạm vi của chúng.
 
 ---
 

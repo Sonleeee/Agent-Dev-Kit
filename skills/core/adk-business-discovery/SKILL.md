@@ -1,6 +1,6 @@
 ---
 name: adk-business-discovery
-description: Làm rõ mục tiêu, phạm vi và ràng buộc nghiệp vụ khi người dùng muốn chốt yêu cầu hoặc còn quyết định nghiệp vụ có thể đổi giải pháp. Không kích hoạt cho brainstorm mở rộng ý tưởng hay task code đã rõ.
+description: Làm rõ mục tiêu, phạm vi và chốt chính sách hoặc yêu cầu nghiệp vụ còn mở. Khi người dùng muốn được hỏi từng bước để xem một phương án cụ thể có đáng làm ngay, chọn adk-grill-me. Không kích hoạt cho brainstorm hay task code đã rõ.
 ---
 
 # Business Discovery
@@ -22,7 +22,7 @@ Skill này có thể chạy từ mô tả của người dùng, nhưng chỉ kí
 Viết lại vấn đề bằng 1–2 câu. Trước khi bàn giải pháp hoặc đặt câu hỏi:
 - Kiểm tra nhanh xem yêu cầu đang mô tả **nỗi đau gốc (pain)** hay chỉ là một **tính năng bề mặt**.
 - **Bảng kiểm 5 lớp BABOK & Known/Unknown:** Rà thông tin đã có (từ prompt, `AGENTS.md`, code/docs) theo 5 lớp (`Business` → `Stakeholder` → `Solution/Functional` → `Non-Functional/Constraints` → `Transition/Impact`), đánh dấu `Full / Partial / Empty` và tách rõ `Known` vs `Unknown`.
-- **Cấm hỏi lại điều đã có trong `Known`.** Khi bài toán còn rộng hoặc có lớp `Partial / Empty`, chọn lọc từ **6 Câu hỏi Ép Thực Tế (6 YC Forcing Questions)** để hỏi tối đa 3 câu đắt giá nhất nhắm thẳng vào phần `Unknown` (chỉ hỏi điều có thể đổi phạm vi, hành vi người dùng hoặc tiêu chí chấp nhận):
+- **Cấm hỏi lại điều đã có trong `Known`.** Khi bài toán còn rộng hoặc có lớp `Partial / Empty`, chọn từ **6 Câu hỏi Ép Thực Tế (6 YC Forcing Questions)** tối đa 3 câu có thể đổi phạm vi, hành vi hoặc tiêu chí chấp nhận. Mỗi lượt hỏi 1–2 câu đã đủ dữ kiện, ưu tiên quyết định có thể mở các câu hỏi khác. Tự tra dữ kiện có thể kiểm chứng và chỉ mở câu hỏi phụ thuộc sau khi chốt quyết định trước đó:
 1. **Demand Reality:** Ai đang thực sự cần điều này ngay bây giờ và bằng chứng là gì?
 2. **Status Quo:** Hiện tại người dùng đang làm thủ công hoặc dùng workaround gì để giải quyết?
 3. **Desperate Specificity:** Kịch bản cụ thể nhất mà giải pháp hiện tại làm họ thất vọng là gì?
@@ -44,11 +44,12 @@ Xác định rõ:
 
 - Liệt kê các rủi ro, ràng buộc và edge case nghiệp vụ đáng kể.
 - Mọi giả định tạm đề xuất mà người dùng chưa xác nhận phải tách riêng thành mục **`Defaults Pending Sign-off` (`D1, D2...`)**; không tự đưa vào spec/code khi chưa được chốt.
+- Khi người dùng yêu cầu chốt chính sách và một quyết định vẫn đang chờ duyệt, kết thúc lượt bằng câu hỏi trực tiếp để họ xác nhận hoặc chọn phương án khác. Chỉ ghi quyết định là đã chốt sau khi người dùng xác nhận.
 
 ### 4. Truy vết nguồn & Câu hỏi còn mở
 
 - Gắn nguồn rõ cho từng quyết định đã chốt (`[User]`, `[Code: path:line]`, `[Docs]`) để không trộn suy đoán của agent với điều đã xác nhận.
-- Chỉ ghi câu hỏi còn mở và giả định đang dùng. Không ép user phải qua bước lập kế hoạch riêng (`adk-solution-planning`) nếu họ đã yêu cầu làm luôn và không còn quyết định cần họ chốt.
+- Sau mỗi lượt, ghi ngắn phần vừa chốt và cập nhật câu hỏi còn mở. Nếu đã dùng `clarify-record.md`, cập nhật cùng hồ sơ đó. Không ép user phải qua bước lập kế hoạch riêng (`adk-solution-planning`) nếu họ đã yêu cầu làm luôn và không còn quyết định cần họ chốt.
 
 ### 5. Ảnh hưởng kỹ thuật nếu đã biết
 

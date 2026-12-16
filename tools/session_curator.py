@@ -4,7 +4,7 @@ ADK Session Curator
 Autonomous post-session reflection & interaction trajectory engine.
 Reads conversation transcripts (transcript.jsonl), extracts trajectory, friction points,
 entity graph edges, and developer preferences, persisting everything into evolution.db.
-Compatible with Antigravity Lifecycle Hooks ('Stop' event via hooks.json) and CLI execution.
+Compatible with Antigravity and Codex Stop hooks and CLI execution.
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ sys.dont_write_bytecode = True
 
 # Ensure ADK root is in sys.path
 ADK_ROOT = Path(__file__).resolve().parent.parent
+WORKSPACE_ROOT = ADK_ROOT.parent if ADK_ROOT.name == ".agents" else ADK_ROOT
 if str(ADK_ROOT) not in sys.path:
     sys.path.insert(0, str(ADK_ROOT))
 
@@ -67,12 +68,17 @@ def curate_session(
     transcript_path: Path,
     dry_run: bool = False,
     sync_profile_enabled: bool = False,
+    codex_session_id: str | None = None,
 ) -> dict[str, Any]:
     """Execute full curation on a transcript: parse trajectory and store into SQLite (no auto-profile overwrite)."""
-    data = parse_transcript(transcript_path)
+    data = parse_transcript(transcript_path, codex_session_id=codex_session_id)
+    if codex_session_id and not data["total_turns"]:
+        return {"status": "skipped", "reason": "No user turns found in Codex transcript"}
+
     conv_id = data["conversation_id"]
-    sess_id = f"sess_conv_{conv_id[:12]}"
-    trace_id = f"trace_conv_{conv_id[:12]}"
+    session_key = f"codex_{conv_id}" if codex_session_id else conv_id[:12]
+    sess_id = f"sess_conv_{session_key}"
+    trace_id = f"trace_conv_{session_key}"
 
     user_msgs = data.get("user_messages", [])
     primary_intent = user_msgs[0][:200] if user_msgs else "Autonomous session"
@@ -104,8 +110,15 @@ def curate_session(
         return result
 
     with get_connection() as conn:
-        # 0. Zero-Daemon In-Query Pruning: remove deleted file nodes (cascades to graph_edges)
-        conn.execute("DELETE FROM graph_nodes WHERE node_type = 'file' AND fs_exists(name) = 0;")
+        if not conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'sessions'"
+        ).fetchone():
+            schema = ADK_ROOT / "schemas" / "evolution-schema.sql"
+            conn.executescript(schema.read_text(encoding="utf-8"))
+
+        # Codex sessions can use a shared DB containing file nodes from other workspaces.
+        if not codex_session_id:
+            conn.execute("DELETE FROM graph_nodes WHERE node_type = 'file' AND fs_exists(name) = 0;")
 
         # 1. Upsert session
         conn.execute(
@@ -123,7 +136,7 @@ def curate_session(
             """,
             (
                 sess_id,
-                ADK_ROOT.name,
+                WORKSPACE_ROOT.name,
                 primary_intent,
                 "skill-first-session",
                 outcome,
@@ -411,7 +424,7 @@ def curate_session(
             result["profile_sync_error"] = str(e)
 
     try:
-        result["runtime_artifacts"] = write_runtime_artifacts(data, sess_id, outcome, summary, ADK_ROOT)
+        result["runtime_artifacts"] = write_runtime_artifacts(data, sess_id, outcome, summary, WORKSPACE_ROOT)
     except Exception as e:
         result["runtime_artifacts_error"] = str(e)
 
@@ -419,44 +432,47 @@ def curate_session(
 
 
 def main() -> None:
-    """Entry point for Antigravity Hook ('Stop' event) or CLI execution."""
-    transcript_path: Path | None = None
+    """Read host-specific hook input or run the curator manually."""
     dry_run = "--dry-run" in sys.argv
+    try:
+        payload = json.loads(read_stdin_with_timeout(timeout_sec=0.5))
+    except ValueError:
+        payload = None
+    payload = payload if isinstance(payload, dict) else {}
+    codex_hook = payload.get("hook_event_name") == "Stop"
+    antigravity_hook = payload.get("hookEventName") == "Stop"
+    hook_mode = codex_hook or antigravity_hook or "--hook" in sys.argv
+    raw_path = payload.get("transcript_path" if codex_hook else "transcriptPath")
+    transcript_path = Path(raw_path) if isinstance(raw_path, str) and raw_path else None
 
-    stdin_payload: dict[str, Any] | None = None
-    raw_stdin = read_stdin_with_timeout(timeout_sec=0.5).strip()
-    if raw_stdin.startswith("{") and raw_stdin.endswith("}"):
-        try:
-            stdin_payload = json.loads(raw_stdin)
-        except Exception:
-            stdin_payload = None
-
-    if stdin_payload and "transcriptPath" in stdin_payload:
-        transcript_path = Path(stdin_payload["transcriptPath"])
-
-    if not transcript_path:
+    if not (codex_hook or antigravity_hook) and not transcript_path:
         for i, arg in enumerate(sys.argv):
             if arg in ("--transcript", "-t") and i + 1 < len(sys.argv):
                 transcript_path = Path(sys.argv[i + 1])
                 break
 
-    if not transcript_path or not transcript_path.exists():
+    if not hook_mode and (not transcript_path or not transcript_path.is_file()):
         transcript_path = find_latest_transcript()
 
-    if not transcript_path or not transcript_path.exists():
-        out = {"decision": "allow", "status": "skipped", "reason": "No valid transcript found"}
-        print(json.dumps(out, ensure_ascii=False))
-        sys.exit(0)
-
     try:
-        res = curate_session(transcript_path, dry_run=dry_run)
-        res["decision"] = "allow"
-        print(json.dumps(res, indent=2, ensure_ascii=False))
-        sys.exit(0)
+        codex_session_id = payload.get("session_id") if codex_hook else None
+        if codex_hook and (not isinstance(codex_session_id, str) or not codex_session_id):
+            raise ValueError("Codex Stop payload is missing session_id")
+        if transcript_path and transcript_path.is_file():
+            result = curate_session(transcript_path, dry_run=dry_run, codex_session_id=codex_session_id)
+        else:
+            result = {"status": "skipped", "reason": "No valid transcript found"}
     except Exception as exc:
-        err_out = {"decision": "allow", "status": "error", "error": str(exc)}
-        print(json.dumps(err_out, ensure_ascii=False))
-        sys.exit(0)
+        result = {"status": "error", "error": str(exc)}
+
+    if hook_mode:
+        error = result.get("error") or result.get("runtime_artifacts_error")
+        if error:
+            print(f"ADK Session Curator: {error}", file=sys.stderr)
+        if antigravity_hook:
+            print('{"decision":"allow"}')
+    else:
+        print(json.dumps({"decision": "allow", **result}, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":

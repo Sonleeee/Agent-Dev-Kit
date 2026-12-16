@@ -9,7 +9,7 @@
 - **project-type:** agent-dev-kit (meta — không phải ứng dụng nghiệp vụ)
 - **display-name:** Agent-Dev-Kit
 - **description:** Bộ công cụ và quy ước giúp AI agent code đúng pattern, giữ quality gates, tích lũy tri thức — nhân bản vào dự án qua thư mục kit (thường mount dưới tên `.agents/`).
-- **agent-system-version:** 0.9.9
+- **agent-system-version:** 0.9.10
 
 ## Phạm vi repo này (tránh nhầm với dự án app)
 
@@ -20,9 +20,17 @@
 - **Tri thức & Giao thức:** Markdown theo chuẩn Agent Skills & Directory Conventions (portable 100% mọi IDE/host có AI).
 - **Runtime & Tooling hỗ trợ:** Python, Shell/PowerShell, Lifecycle Hooks (`hooks.json`), MCP Servers và executable scripts trong skills (đảm bảo tính tự động hóa và kiểm soát xác định — deterministic execution).
 
-## Context & điểm vào chính (đọc theo thứ tự khi onboard kit)
+## Bắt đầu phiên
 
-- **hành vi agent:** `SYSTEM.md`
+- Bám phạm vi và quy ước repo. Đọc đúng mục áp dụng trong `rules/global.md` trước hành động liên quan. Xin xác nhận trước side effect ngoài phạm vi được giao.
+- Xử lý trực tiếp yêu cầu đã rõ. Chỉ hỏi khi câu trả lời có thể đổi hành vi, phạm vi hoặc rủi ro.
+- Khi cần skill, chọn theo kết quả người dùng muốn và metadata host cung cấp. Nếu thiếu mô tả hoặc khó phân biệt các skill phù hợp, tra mục **Định tuyến theo intent** trong `SYSTEM.md`, rồi mở skill đã chọn.
+- Main agent làm trực tiếp theo mặc định. Với tác vụ cần khảo sát source code, áp dụng Graph-First khi có index và CodeGraph khả dụng.
+- Rà thay đổi, kiểm chứng theo phạm vi và báo kết quả thực tế. Đọc developer profile khi phong cách hoặc quy ước cá nhân ảnh hưởng đến task.
+
+## Tài liệu tham chiếu theo nhu cầu
+
+- **hành vi agent, định tuyến và luồng chuyên biệt:** `SYSTEM.md`
 - **tổng quan & cách dùng:** `README.md`
 - **quality gates:** `rules/global.md`
 - **execution contract:** `skills/core/adk-execution-contract/SKILL.md` + `templates/execution-contract.md.template`

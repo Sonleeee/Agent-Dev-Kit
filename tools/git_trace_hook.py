@@ -24,7 +24,7 @@ if str(ADK_ROOT) not in sys.path:
     sys.path.insert(0, str(ADK_ROOT))
 
 try:
-    from tools.evolution_db import get_connection, cmd_init, get_db_path
+    from tools.evolution_db import get_connection
 except ImportError:
     # Fallback if run in isolated environment
     def get_db_path() -> Path:
@@ -39,8 +39,6 @@ except ImportError:
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON;")
         return conn
-
-    cmd_init = None
 
 
 def run_git(args: list[str], cwd: Path | None = None) -> str:
@@ -152,12 +150,15 @@ def record_commit_trace(repo_dir: Path | None = None) -> dict[str, Any]:
         "friction_observed": False,
     }
 
-    # Ensure database exists
-    db_path = get_db_path()
-    if not db_path.exists() and cmd_init:
-        cmd_init({})
-
     with get_connection() as conn:
+        schema_ready = conn.execute(
+            "SELECT COUNT(*) FROM sqlite_master "
+            "WHERE type = 'table' AND name IN ('sessions', 'traces')"
+        ).fetchone()[0] == 2
+        if not schema_ready:
+            schema = ADK_ROOT / "schemas" / "evolution-schema.sql"
+            conn.executescript(schema.read_text(encoding="utf-8"))
+
         # 1. Insert session
         conn.execute(
             """
@@ -241,15 +242,15 @@ def install_hook(repo_dir: Path | None = None) -> bool:
         "# ADK Post-Commit Trace Hook (Asynchronous & Non-blocking)\n"
         "# Automatically records git commits into evolution.db in background\n"
         "# Silent fail-safe: never interrupts git commit or GUI tools\n"
-        "if command -v cmd.exe >/dev/null 2>&1; then\n"
-        f"    cmd.exe /c start /b \"\" py -3 {script_rel} >/dev/null 2>&1 || true\n"
+        "if command -v cmd.exe >/dev/null 2>&1 && command -v py >/dev/null 2>&1; then\n"
+        f"    (py -3 {script_rel} </dev/null >/dev/null 2>&1 &) || true\n"
         "else\n"
         f"    (nohup python3 {script_rel} </dev/null >/dev/null 2>&1 &) || true\n"
         "fi\n"
         "exit 0\n"
     )
 
-    hook_file.write_text(hook_content, encoding="utf-8")
+    hook_file.write_text(hook_content, encoding="utf-8", newline="\n")
     try:
         # On POSIX / WSL, ensure executable permission
         hook_file.chmod(0o755)
@@ -262,19 +263,25 @@ def install_hook(repo_dir: Path | None = None) -> bool:
 
 def main() -> None:
     """Main CLI entrypoint with fail-safe error suppression."""
+    install_mode = "--install" in sys.argv
+    test_mode = "--test" in sys.argv
     try:
-        if "--install" in sys.argv:
-            install_hook()
+        if install_mode:
+            if not install_hook():
+                sys.exit(1)
             return
 
-        if "--test" in sys.argv:
+        if test_mode:
             res = record_commit_trace()
             print(json.dumps(res, indent=2))
             return
 
         # Default execution from git post-commit hook
         record_commit_trace()
-    except Exception:
+    except Exception as exc:
+        if test_mode or install_mode:
+            print(f"ADK Git trace hook: {exc}", file=sys.stderr)
+            sys.exit(1)
         # Silent fail-safe: never bubble errors up to Git or GitHub Desktop
         sys.exit(0)
 

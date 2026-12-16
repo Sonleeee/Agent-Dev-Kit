@@ -30,3 +30,11 @@
 ## Agent-Dev-Kit
 - **Kit:** `.agents/` — skills, rules, quality gates
 - **CodeGraph:** `.codegraph/` — chỉ mục AST & call graph, AI dùng để hiểu quan hệ code tự động
+
+### Bắt đầu phiên
+
+- Bám phạm vi và quy ước repo. Đọc đúng mục áp dụng trong `.agents/rules/global.md` trước hành động liên quan. Xin xác nhận trước side effect ngoài phạm vi được giao.
+- Xử lý trực tiếp yêu cầu đã rõ. Chỉ hỏi khi câu trả lời có thể đổi hành vi, phạm vi hoặc rủi ro.
+- Khi cần skill, chọn theo kết quả người dùng muốn và metadata host cung cấp. Nếu thiếu mô tả hoặc khó phân biệt các skill phù hợp, tra mục **Định tuyến theo intent** trong `.agents/SYSTEM.md`, rồi mở skill đã chọn.
+- Main agent làm trực tiếp theo mặc định. Với tác vụ cần khảo sát source code, áp dụng Graph-First khi có index và CodeGraph khả dụng.
+- Rà thay đổi, kiểm chứng theo phạm vi và báo kết quả thực tế. Đọc developer profile khi phong cách hoặc quy ước cá nhân ảnh hưởng đến task.

@@ -42,9 +42,10 @@ Không cần thông báo tên skill/workflow trước mỗi hành động; chỉ
 
 ### Nạp context và skill
 
-- Đọc `AGENTS.md` cùng `rules/global.md` để hiểu ranh giới và quy ước áp dụng; chỉ nạp thêm context liên quan đến task.
-- Đọc `.agents/developer.local.md` hoặc `~/.agents/developer.md` khi chúng có sẵn và ảnh hưởng đến cách thực hiện/giao tiếp.
-- Chọn skill theo intent thực tế từ `name` và `description`. Nếu không có skill phù hợp, xử lý trực tiếp; không tìm skill như một bước hình thức.
+- Bắt đầu từ `AGENTS.md` của dự án. Dùng các mục của tài liệu này khi cần tra định tuyến hoặc luồng xử lý chuyên biệt.
+- Áp dụng global rules trong mọi task. Đọc mục liên quan trước khi thực hiện hành động thuộc phạm vi rule, hoặc trước khi quyết định rule có áp dụng hay không nếu còn nghi ngờ. Xem **Cách AI đọc rules** trong `rules/global.md` của kit.
+- Đọc `.agents/developer.local.md` hoặc `~/.agents/developer.md` khi chúng có sẵn và ảnh hưởng đến cách thực hiện hoặc giao tiếp.
+- Khi cần skill, chọn theo kết quả người dùng muốn và `name`, `description` mà host cung cấp. Nếu thiếu mô tả hoặc khó phân biệt các skill phù hợp, tra mục **Định tuyến theo intent**. Xử lý trực tiếp khi yêu cầu đã rõ và không cần quy trình chuyên biệt.
 - Với tác vụ source code, dùng CodeGraph trước khi đọc/tìm source nếu repo có index và CodeGraph khả dụng. Dùng công cụ đọc/tìm thông thường cho docs, config, literal text, git diff/status hoặc file chưa index.
 
 ### Kiến trúc giao tiếp mặc định 2 tầng (Default Dual-Surface Protocol)
@@ -128,7 +129,8 @@ thay đổi phạm vi yêu cầu của user.
 | Tự chủ trọn gói ("Let him cook", 1 lệnh khép kín) | `adk-cook`; tự động điều phối subagents qua 5 bước đến khi sẵn sàng ship |
 | Port, so sánh hoặc tiếp thu pattern từ repo ngoài | `adk-xia`; phân tích reference repo và chuyển giao code theo chuẩn local |
 | Brainstorm, cần nhiều hướng để cân nhắc | `adk-brainstorm`; kết thúc ở các lựa chọn, không tự sang plan/code |
-| Tự học sâu, làm rõ bản chất hoặc gỡ rối tư duy | `adk-thinking-coach`; dẫn theo Bloom + Feynman + Socratic và 4 lăng kính tư duy |
+| “Hỏi tôi từng bước”, “phỏng vấn tôi” để xem một phương án cụ thể có cần làm ngay hoặc có phần nào thừa | Ưu tiên `adk-grill-me`, kể cả khi cần hỏi về nhu cầu nghiệp vụ để đánh giá phương án |
+| Tự học sâu, tự giải thích khái niệm hoặc luyện cách nhìn bài toán | `adk-thinking-coach`; dẫn theo Bloom + Feynman + Socratic và 4 lăng kính tư duy |
 | Bug chưa rõ nguyên nhân hoặc nhiều layer | `adk-systematic-debugging`; bug hiển nhiên, phạm vi hẹp thì sửa trực tiếp |
 | Mục tiêu nghiệp vụ chưa rõ và user muốn chốt yêu cầu | `adk-business-discovery` |
 | PRD, Epic, Stories hoặc AC | `adk-agile-ba` |
@@ -138,6 +140,7 @@ thay đổi phạm vi yêu cầu của user.
 | Cập nhật docs theo thay đổi source | `adk-docs-maintenance`; tra cứu docs, pattern hoặc deep research dùng `adk-research` |
 | Nghiên cứu docs, pattern, paper hoặc Deep Research | `adk-research` (4 chế độ: Quick Docs, Pattern, Deep Multi-Source, Academic Paper); NotebookLM dùng `adk-notebooklm-research` (addon `notebooklm`) |
 | Soạn commit/PR/changelog | `adk-git-content`; commit/push vẫn chỉ khi user yêu cầu rõ |
+| Đánh giá skill của ADK để quyết định giữ hay cập nhật theo nhu cầu hiện tại | `adk-gepa-lite` chấm việc chọn skill và kết quả trên từng ca, đối chiếu với đợt trước nếu có |
 | Deploy, scaffold, retro, kit evolution, ghi vault | Chỉ khi user yêu cầu intent đó; dùng skill/adapter tương ứng và giữ side-effect guard |
 
 Chỉ hỏi user khi câu trả lời có thể đổi lựa chọn hoặc ranh giới an toàn; nếu không, nêu giả định
@@ -237,7 +240,7 @@ Khi project có `architecture.md` theo TIER format, agent load theo nhu cầu:
    - Cần kiểm tra baseline modules
 ```
 
-> Nếu `architecture.md` CHƯA theo TIER format → đọc toàn bộ (fallback).
+> Nếu `architecture.md` chưa theo TIER format, đọc các mục liên quan đến thay đổi và mở rộng sang phần phụ thuộc khi cần.
 
 ---
 

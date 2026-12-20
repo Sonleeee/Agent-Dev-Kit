@@ -75,16 +75,22 @@ foreach ($skillDoc in $skillDocs) {
     }
 }
 
-# 2. Verify that core skills are properly exposed in .agents/skills for 1-level deep host discovery
+# 2. Verify that core skills are exposed either in the workspace or by the global checkout.
 $agentsSkillsDir = Join-Path $KitRoot '.agents/skills'
-if (Test-Path $agentsSkillsDir) {
+$globalKit = [Environment]::GetEnvironmentVariable('ADK_HOME', 'User')
+$usesGlobalSkills = $globalKit -and (Test-Path -LiteralPath $globalKit) -and
+    ((Get-Item -LiteralPath $globalKit).FullName -eq (Get-Item -LiteralPath $KitRoot).FullName)
+$userSkillsDir = Join-Path ([Environment]::GetFolderPath('UserProfile')) '.agents/skills'
+if ((Test-Path $agentsSkillsDir) -or $usesGlobalSkills) {
     $coreSkills = Get-ChildItem -Path (Join-Path $KitRoot 'skills') -Recurse -Directory |
         Where-Object { Test-Path (Join-Path $_.FullName 'SKILL.md') }
     foreach ($cs in $coreSkills) {
-        $exposedPath = Join-Path $agentsSkillsDir $cs.Name
-        if (-not (Test-Path $exposedPath)) {
-            $failures.Add("Core skill '$($cs.Name)' is not exposed in .agents/skills/")
+        if (Test-Path (Join-Path $agentsSkillsDir "$($cs.Name)/SKILL.md")) { continue }
+        if ($usesGlobalSkills) {
+            $globalSkill = Get-Item -LiteralPath (Join-Path $userSkillsDir $cs.Name) -ErrorAction SilentlyContinue
+            if ($globalSkill -and $cs.FullName -in $globalSkill.Target) { continue }
         }
+        $failures.Add("Core skill '$($cs.Name)' is missing from workspace and global discovery.")
     }
 }
 

@@ -71,11 +71,11 @@ def write_runtime_artifacts(
     sess_id: str,
     outcome: str,
     summary: str,
-    adk_root: Path,
+    workspace_root: Path,
 ) -> dict[str, str]:
     """Write human-readable interaction journal and Typed Handoff Packet to .agents/runtime/."""
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    runtime_dir = adk_root / ".agents" / "runtime"
+    runtime_dir = workspace_root / ".agents" / "runtime"
     runtime_dir.mkdir(parents=True, exist_ok=True)
 
     handoff_path = runtime_dir / "latest-handoff.md"

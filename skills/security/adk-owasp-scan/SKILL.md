@@ -194,10 +194,10 @@ Chỉ flag khi dữ liệu tầng 1–2 đi thẳng vào dangerous call mà khô
 
 ## ⚙️ Deterministic Security Scanner CLI (`scripts/vbsec_scanner.py`)
 
-Trước khi kết thúc phiên review bảo mật hoặc bàn giao module Auth/API/Input, chạy trình quét tĩnh xác định (0 dependency) để bắt nhanh các lỗ hổng phổ biến trong mã do AI sinh:
+Trước khi kết thúc phiên review bảo mật hoặc bàn giao module Auth/API/Input, chạy trình quét tĩnh. Lấy `<skill-dir>` từ thư mục chứa file SKILL.md này và chạy lệnh trong workspace.
 
 ```powershell
-py -B .agents/skills/adk-owasp-scan/scripts/vbsec_scanner.py <đường-dẫn-thư-mục-hoặc-file> --strict
+py -B "<skill-dir>/scripts/vbsec_scanner.py" <đường-dẫn-thư-mục-hoặc-file> --strict
 ```
 
 - Tự động phát hiện và che mật khẩu (`***REDACTED***`) cho 8 nhóm nguy cơ cao: `VBSEC-01` (`HARDCODED-SECRET`), `VBSEC-02` (`SQL-INJECTION`), `VBSEC-03` (`COMMAND-INJECTION`), `VBSEC-04` (`XSS-BYPASS`), `VBSEC-05` (`JWT-NONE-ALGORITHM`), `VBSEC-06` (`WEAK-PASSWORD-HASHING`), `VBSEC-07` (`INSECURE-DESERIALIZATION`), `VBSEC-08` (`CORS-MISCONFIG`).

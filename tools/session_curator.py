@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 from typing import Any
 
@@ -25,7 +26,6 @@ sys.dont_write_bytecode = True
 
 # Ensure ADK root is in sys.path
 ADK_ROOT = Path(__file__).resolve().parent.parent
-WORKSPACE_ROOT = ADK_ROOT.parent if ADK_ROOT.name == ".agents" else ADK_ROOT
 if str(ADK_ROOT) not in sys.path:
     sys.path.insert(0, str(ADK_ROOT))
 
@@ -69,6 +69,8 @@ def curate_session(
     dry_run: bool = False,
     sync_profile_enabled: bool = False,
     codex_session_id: str | None = None,
+    *,
+    workspace_root: Path,
 ) -> dict[str, Any]:
     """Execute full curation on a transcript: parse trajectory and store into SQLite (no auto-profile overwrite)."""
     data = parse_transcript(transcript_path, codex_session_id=codex_session_id)
@@ -116,10 +118,6 @@ def curate_session(
             schema = ADK_ROOT / "schemas" / "evolution-schema.sql"
             conn.executescript(schema.read_text(encoding="utf-8"))
 
-        # Codex sessions can use a shared DB containing file nodes from other workspaces.
-        if not codex_session_id:
-            conn.execute("DELETE FROM graph_nodes WHERE node_type = 'file' AND fs_exists(name) = 0;")
-
         # 1. Upsert session
         conn.execute(
             """
@@ -136,7 +134,7 @@ def curate_session(
             """,
             (
                 sess_id,
-                WORKSPACE_ROOT.name,
+                workspace_root.name,
                 primary_intent,
                 "skill-first-session",
                 outcome,
@@ -424,11 +422,42 @@ def curate_session(
             result["profile_sync_error"] = str(e)
 
     try:
-        result["runtime_artifacts"] = write_runtime_artifacts(data, sess_id, outcome, summary, WORKSPACE_ROOT)
+        result["runtime_artifacts"] = write_runtime_artifacts(data, sess_id, outcome, summary, workspace_root)
     except Exception as e:
         result["runtime_artifacts_error"] = str(e)
 
     return result
+
+
+def resolve_workspace(payload: dict[str, Any], hook_mode: bool) -> Path | None:
+    """Use the host's workspace, falling back only when the location is explicit."""
+    raw_cwd = payload.get("cwd")
+    if not raw_cwd and hook_mode:
+        paths = payload.get("workspacePaths")
+        if isinstance(paths, list) and len(paths) == 1:
+            raw_cwd = paths[0]
+    if not raw_cwd and not hook_mode:
+        raw_cwd = os.environ.get("ADK_PROJECT_ROOT") or str(Path.cwd())
+    if not isinstance(raw_cwd, str) or not raw_cwd:
+        return None
+    cwd = Path(raw_cwd).expanduser()
+    if not cwd.is_absolute() or not cwd.is_dir():
+        return None
+    cwd = cwd.resolve()
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(cwd), "rev-parse", "--show-toplevel"],
+            capture_output=True, encoding="utf-8", timeout=3, check=False,
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            root = Path(result.stdout.strip()).resolve()
+            if root.is_dir() and cwd.is_relative_to(root):
+                cwd = root
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    if cwd in (cwd.parent, Path.home().resolve()):
+        return None
+    return cwd
 
 
 def main() -> None:
@@ -443,7 +472,7 @@ def main() -> None:
     antigravity_hook = payload.get("hookEventName") == "Stop"
     hook_mode = codex_hook or antigravity_hook or "--hook" in sys.argv
     raw_path = payload.get("transcript_path" if codex_hook else "transcriptPath")
-    transcript_path = Path(raw_path) if isinstance(raw_path, str) and raw_path else None
+    transcript_path = Path(raw_path).expanduser() if isinstance(raw_path, str) and raw_path else None
 
     if not (codex_hook or antigravity_hook) and not transcript_path:
         for i, arg in enumerate(sys.argv):
@@ -459,7 +488,14 @@ def main() -> None:
         if codex_hook and (not isinstance(codex_session_id, str) or not codex_session_id):
             raise ValueError("Codex Stop payload is missing session_id")
         if transcript_path and transcript_path.is_file():
-            result = curate_session(transcript_path, dry_run=dry_run, codex_session_id=codex_session_id)
+            workspace_root = resolve_workspace(payload, hook_mode)
+            if workspace_root is None:
+                result = {"status": "skipped", "reason": "No valid workspace found"}
+            else:
+                os.environ["ADK_PROJECT_ROOT"] = str(workspace_root)
+                result = curate_session(
+                    transcript_path, dry_run=dry_run, codex_session_id=codex_session_id, workspace_root=workspace_root,
+                )
         else:
             result = {"status": "skipped", "reason": "No valid transcript found"}
     except Exception as exc:

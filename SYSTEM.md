@@ -5,7 +5,7 @@ Bộ agent dùng chung cho mọi project và mọi platform/IDE.
 ## Cách hoạt động
 
 ```text
-.agents/ (KIT — clone từ repo)
+Checkout ADK (dùng chung hoặc cài trong .agents/ của dự án)
     ├── rules/          ← Global rules & Executable gates
     ├── skills/         ← Kho Agent Skills tái sử dụng (chuẩn SKILL.md)
     ├── agents/         ← System agent personas
@@ -25,6 +25,8 @@ Bộ agent dùng chung cho mọi project và mọi platform/IDE.
     └── developer.md    ← Global Developer Profile (Gu code, tone áp dụng cho MỌI repo)
 ```
 
+Khi cài global, lấy rules, tools, schemas, templates và addons từ checkout ghi trong cấu hình ADK global. Đường dẫn tài nguyên của skill bắt đầu từ thư mục chứa `SKILL.md` mà host đã nạp. Dùng đường dẫn tuyệt đối của workspace khi gọi MCP cần `paths`, `target_dir` hoặc `project_dir`. Đặt `ADK_PROJECT_ROOT` cho tiến trình `evolution_db.py` khi kiểm tra đường dẫn thuộc workspace.
+
 ## Cách xử lý task
 
 ### Đường mặc định
@@ -42,7 +44,7 @@ Không cần thông báo tên skill/workflow trước mỗi hành động; chỉ
 
 ### Nạp context và skill
 
-- Bắt đầu từ `AGENTS.md` của dự án. Dùng các mục của tài liệu này khi cần tra định tuyến hoặc luồng xử lý chuyên biệt.
+- Đọc `AGENTS.md` của dự án nếu có. Dùng các mục của tài liệu này khi cần tra định tuyến hoặc luồng xử lý chuyên biệt.
 - Áp dụng global rules trong mọi task. Đọc mục liên quan trước khi thực hiện hành động thuộc phạm vi rule, hoặc trước khi quyết định rule có áp dụng hay không nếu còn nghi ngờ. Xem **Cách AI đọc rules** trong `rules/global.md` của kit.
 - Đọc `.agents/developer.local.md` hoặc `~/.agents/developer.md` khi chúng có sẵn và ảnh hưởng đến cách thực hiện hoặc giao tiếp.
 - Khi cần skill, chọn theo kết quả người dùng muốn và `name`, `description` mà host cung cấp. Nếu thiếu mô tả hoặc khó phân biệt các skill phù hợp, tra mục **Định tuyến theo intent**. Xử lý trực tiếp khi yêu cầu đã rõ và không cần quy trình chuyên biệt.

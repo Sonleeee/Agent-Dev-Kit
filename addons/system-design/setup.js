@@ -192,13 +192,42 @@ args = [${JSON.stringify(mcpServerJs)}]
 ${tools.map(t => `[mcp_servers.${serverName}.tools.${t.name}]\napproval_mode = "approve"`).join('\n\n')}
 `;
 
-    const regex = new RegExp(`\\[mcp_servers\\.${serverName}\\][\\s\\S]*?(?=(\\n\\[mcp_servers|\\n\\[projects|\\Z))`, 'g');
-    if (regex.test(tomlContent)) {
-      tomlContent = tomlContent.replace(regex, serverBlock.trim() + '\n\n');
+    const eol = tomlContent.includes('\r\n') ? '\r\n' : '\n';
+    const escapedName = serverName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const serverTableRe = new RegExp(`^\\[mcp_servers\\.${escapedName}(?:\\.[^\\]]+)?\\]\\s*$`);
+    const anyTableRe = /^\[.+\]\s*$/;
+    const blockLines = serverBlock.trim().split(/\r?\n/);
+
+    const lines = tomlContent.split(/\r?\n/);
+    const out = [];
+    let skipping = false;
+    let inserted = false;
+    for (const line of lines) {
+      if (serverTableRe.test(line)) {
+        if (!inserted) {
+          while (out.length > 0 && out[out.length - 1].trim() === '') out.pop();
+          if (out.length > 0) out.push('');
+          out.push(...blockLines);
+          inserted = true;
+        }
+        skipping = true;
+        continue;
+      }
+      if (skipping && anyTableRe.test(line)) {
+        skipping = false;
+        out.push('');
+      }
+      if (!skipping) {
+        out.push(line);
+      }
+    }
+
+    if (inserted) {
+      tomlContent = out.join(eol).replace(/(\r?\n){3,}/g, eol + eol).trimEnd() + eol;
     } else {
       const backupFile = `${codexConfigFile}.bak-adk-${serverName}`;
       fs.copyFileSync(codexConfigFile, backupFile);
-      tomlContent = tomlContent.trimEnd() + '\n\n' + serverBlock;
+      tomlContent = tomlContent.trimEnd() + eol + eol + blockLines.join(eol) + eol;
     }
 
     fs.writeFileSync(codexConfigFile, tomlContent, 'utf8');

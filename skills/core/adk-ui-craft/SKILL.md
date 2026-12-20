@@ -101,14 +101,14 @@ flowchart LR
 
 ## ⚙️ Deterministic Auditor CLI (`scripts/ui_slop_auditor.py`)
 
-Trước khi báo hoàn tất (`READY`), bắt buộc chạy trình kiểm định tĩnh độc lập (stdlib-only, chấm điểm **Impeccable 20/20** trên 5 trục `AESTHETICS`, `MOTION`, `A11Y`, `MOBILE`, `DATA_DENSE`):
+Trước khi báo hoàn tất (`READY`), bắt buộc chạy trình kiểm định tĩnh độc lập (stdlib-only, chấm điểm **Impeccable 20/20** trên 5 trục `AESTHETICS`, `MOTION`, `A11Y`, `MOBILE`, `DATA_DENSE`). Lấy `<skill-dir>` từ thư mục chứa file SKILL.md này và chạy lệnh trong workspace.
 
 ```powershell
 # Quét kiểm định nghiêm ngặt, xuất JSON hoặc tự động sửa lỗi cơ bản (--fix)
-py -B .agents/skills/adk-ui-craft/scripts/ui_slop_auditor.py <paths> --strict
-py -B .agents/skills/adk-ui-craft/scripts/ui_slop_auditor.py <paths> --fix --json
+py -B "<skill-dir>/scripts/ui_slop_auditor.py" <paths> --strict
+py -B "<skill-dir>/scripts/ui_slop_auditor.py" <paths> --fix --json
 # Hoặc chạy qua CLI của ui-design addon (nếu đã cài đặt)
-node addons/ui-design/mcp-server/index.js audit <paths> --strict
+node "<kit-root>/addons/ui-design/mcp-server/index.js" audit <paths> --strict
 ```
 
 ---

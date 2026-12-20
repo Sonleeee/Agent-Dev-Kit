@@ -12,6 +12,13 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+$globalKit = [Environment]::GetEnvironmentVariable('ADK_HOME', 'User')
+if ($globalKit -and (Test-Path -LiteralPath (Join-Path $globalKit 'tools/register-global.ps1'))) {
+    & (Join-Path $globalKit 'install.ps1') -Global
+    & (Join-Path $globalKit 'tools/check-addon-updates.ps1')
+    return
+}
+
 Write-Host "==========================================" -ForegroundColor Cyan
 Write-Host "   🔄 Agent-Dev-Kit Updater (adk up)      " -ForegroundColor Cyan
 Write-Host "==========================================" -ForegroundColor Cyan
@@ -56,6 +63,11 @@ try {
     }
 
     Write-Host "🔍 Phiên bản mới nhất: v$RemoteVersion" -ForegroundColor Gray
+
+    $addonUpdateCheck = Join-Path $SourcePath 'tools/check-addon-updates.ps1'
+    if (Test-Path -LiteralPath $addonUpdateCheck -PathType Leaf) {
+        & $addonUpdateCheck
+    }
 
     # So sánh phiên bản
     if (($LocalVersion -eq $RemoteVersion) -and (-not $Force)) {

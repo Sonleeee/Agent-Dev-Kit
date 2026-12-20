@@ -5,30 +5,25 @@
 
 ---
 
-## ⚡ Bắt đầu nhanh (1 lệnh duy nhất)
+## Bắt đầu nhanh trên Windows
 
-> 🌐 **Public Repo:** Có thể clone trực tiếp qua HTTPS hoặc SSH để cài đặt vào dự án của bạn.
+Clone ADK một lần vào thư mục bạn muốn dùng lâu dài, hoặc mở PowerShell trong checkout ADK hiện có. Chạy từ thư mục gốc của ADK:
 
-Mở terminal tại thư mục gốc của dự án và chạy **1 dòng duy nhất**:
-
-**Dùng HTTPS (Khuyên dùng):**
 ```powershell
-git clone https://github.com/Sonleeee/Agent-Dev-Kit.git .agents; .\.agents\install.ps1 -Full
+.\install.ps1 -Global
 ```
 
-**Hoặc dùng SSH:**
-```powershell
-git clone git@github.com:Sonleeee/Agent-Dev-Kit.git .agents; .\.agents\install.ps1 -Full
-```
+Mở phiên mới trong Codex hoặc Antigravity tại bất kỳ dự án nào. Hai công cụ dùng rules, skills và addon từ checkout chung. UI Design và System Design chạy qua MCP cấp người dùng. Các addon như Gridex, NotebookLM và Obsidian dùng kết nối hoặc vault của bạn.
 
-*(Trên macOS / Linux / Git Bash: thay `; .\.agents\` bằng `&& ./.agents/install.ps1 -Full`)*
+Hook `Stop` lấy workspace từ phiên và ghi journal, handoff vào `.agents/runtime/` ở gốc dự án. Trong Codex, mở `/hooks` để duyệt hook mới nếu host yêu cầu.
 
-> **⚡ Lệnh trên tự động thực hiện 100% (Zero Manual Steps):**
-> 1. ✅ Tải Core Kit vào thư mục ngầm `.agents/`.
-> 2. ✅ Tự động sinh file `AGENTS.md` tại thư mục gốc dự án.
-> 3. ✅ Tự động cập nhật `.gitignore` (bỏ qua `.agents/` và `.codegraph/`).
-> 4. ✅ Tự động cài đặt CodeGraph & System Design MCP Server vào IDE và lập chỉ mục AST / Call Graph.
-> 5. ✅ Đăng ký lệnh `adk` vào máy — từ dự án thứ hai trở đi bạn chỉ cần gõ: `adk full`.
+Repo mới chỉ cần `AGENTS.md` nếu có quy ước riêng. Khi muốn dùng CodeGraph, chạy `codegraph init` trong repo để tạo chỉ mục `.codegraph/`. Với repo cũ, giữ lại quy ước, dữ liệu và skills riêng khi chuyển các mục ADK trùng tên sang bản global.
+
+Thay đổi nội dung trong checkout ADK có hiệu lực khi mở phiên mới. Chạy `adk update` sau khi thêm, chuyển hoặc bỏ skill để đồng bộ đăng ký của cả hai công cụ. Lệnh đọc checkout trên máy. Nếu bạn sửa và push từ chính checkout này thì đã có nội dung mới trên máy.
+
+`adk update` cũng kiểm tra bản mới của các addon độc lập đã bật trong Codex hoặc Antigravity. Khi có bản mới, lệnh hiện phiên bản và nguồn rồi hỏi từng addon. Enter hoặc `N` giữ bản hiện tại. Khi chạy qua đầu vào chuyển hướng, lệnh chỉ báo phiên bản. Xem [nguồn cập nhật của từng addon](addons/README.md).
+
+Nếu cần cài bản riêng cho một dự án, luồng cũ vẫn dùng được. Clone ADK vào `.agents/` của dự án rồi chạy `.\.agents\install.ps1 -Full`.
 
 ---
 
@@ -106,7 +101,7 @@ ADK mặc định tách bạch ranh giới giữa người và máy:
 hoặc có rủi ro cao. Delegate, worktree và reviewer độc lập là lựa chọn theo lợi ích,
 không phải bước bắt buộc.
 
-Source skills được nhóm theo category trong repo. `install.ps1` và `update.ps1` export
+Source skills được nhóm theo category trong repo. Chế độ global liên kết từng skill vào thư mục của người dùng. Khi cài riêng theo dự án, installer export
 từng skill thành thư mục trực tiếp dưới `.agents/skills/<skill-name>/`; khi chạy
 `adk addon add <name>`, skill của addon cũng được export theo layout này. Skill trùng
 tên với skill riêng của user được giữ nguyên, không bị installer ghi đè.

@@ -14,6 +14,8 @@ description: Đánh giá skill, workflow hoặc rule của ADK khi maintainer mu
 5. Lưu một báo cáo theo đợt trong `.agents/runtime/<task-id>/skill-eval.md`. Ghi ngày, nhu cầu đang đánh giá, phiên bản kit/skill (commit và diff nếu có), model/host nếu biết, mã từng ca, hai kết quả và bằng chứng. Ở đợt sau, dẫn lại báo cáo trước và so từng ca chung. Báo riêng kết quả trên ca mới. Nêu rõ số ca chấm được trên tổng số.
 6. Kết luận theo skill. **Giữ** khi các ca đại diện vẫn đạt. **Sửa** khi có ca trượt với bằng chứng và xác định được hướng dẫn hoặc quy tắc định tuyến liên quan. Nêu thay đổi nhỏ nhất và ca cần chạy lại. **Thu thêm bằng chứng** khi chưa phân biệt được lỗi skill với lỗi model, công cụ hoặc thiếu dữ kiện. Dừng ở báo cáo nếu maintainer chỉ yêu cầu đánh giá. Dùng quy trình tạo biến thể bên dưới khi cần so nhiều cách sửa.
 
+Khi đánh giá bản cài global, dùng repo thử chưa có kit trong `.agents/`. Kiểm tra log nạp rules và đường dẫn skill của từng phiên để xác nhận phiên đang dùng đúng checkout trước khi chấm. Khi so hai bản, dùng cấu hình eval cô lập cho mỗi checkout và đối chiếu kết quả trong cùng host.
+
 ## Tổng quan
 
 GEPA-Lite là bản lightweight của GEPA (Genetic-Pareto Prompt Evolution):

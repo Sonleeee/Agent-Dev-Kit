@@ -32,3 +32,15 @@ Addon `obsidian` giúp kết nối Agent với Obsidian Vault của bạn:
 
 1. Dùng lệnh `adk addon add <tên>` để xem hướng dẫn hoặc cài đặt tương tác.
 2. Đọc `README.md` trong từng thư mục addon để nắm chi tiết.
+
+## Kiểm tra bản mới
+
+`adk update` kiểm tra các MCP đã bật trong Codex hoặc Antigravity:
+
+| Addon | Nguồn phiên bản | Sau khi đồng ý |
+|---|---|---|
+| CodeGraph | `codegraph upgrade --check` | Nâng lên đúng phiên bản đã báo bằng CLI CodeGraph. |
+| NotebookLM MCP cài bằng `uv` trên Windows | PyPI của `notebooklm-mcp-cli` | Yêu cầu `uv` nâng lên đúng phiên bản đã báo. |
+| Gridex trên Windows | Kênh stable của Gridex | Mở Gridex để tiếp tục bằng trình cập nhật trong ứng dụng. |
+
+UI Design, System Design, Maintainer và tích hợp vault Obsidian dùng mã và skills trong checkout ADK. Các dịch vụ MCP do host quản lý cập nhật qua host tương ứng.

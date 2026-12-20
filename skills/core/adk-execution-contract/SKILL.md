@@ -16,8 +16,8 @@ hoạt chỉ vì có sửa code, debug hay review.
 Khi đã xác định cần contract:
 
 1. Đọc hướng dẫn repo và context liên quan; không quét context ngoài phạm vi.
-2. Tạo `.agents/runtime/<task-id>/execution-contract.md` từ template nếu runtime
-   artifact phù hợp với task.
+2. Khi cần lưu artifact, lấy `templates/execution-contract.md.template` từ thư mục kit
+   và tạo `.agents/runtime/<task-id>/execution-contract.md` trong workspace.
 3. Ghi objective, scope, tiêu chí hoàn thành, risk và cách kiểm chứng vừa đủ.
 
 Với task vừa phải, contract có thể chỉ là ghi chú ngắn trong hội thoại. Không tạo

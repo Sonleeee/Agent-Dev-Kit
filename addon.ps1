@@ -15,7 +15,9 @@ param(
 
 $NameStr = ($Name -join " ").Trim()
 
-$LocalKitPath = if ($env:ADK_HOME -and (Test-Path $env:ADK_HOME)) { $env:ADK_HOME } elseif (Test-Path (Join-Path $PSScriptRoot "addons")) { $PSScriptRoot } else { Join-Path (Get-Location) ".agents" }
+$globalKit = [Environment]::GetEnvironmentVariable('ADK_HOME', 'User')
+$useGlobalKit = $globalKit -and (Test-Path -LiteralPath (Join-Path $globalKit 'tools/register-global.ps1'))
+$LocalKitPath = if ($useGlobalKit) { $globalKit } elseif ($env:ADK_HOME -and (Test-Path $env:ADK_HOME)) { $env:ADK_HOME } elseif (Test-Path (Join-Path $PSScriptRoot "addons")) { $PSScriptRoot } else { Join-Path (Get-Location) ".agents" }
 if (-not (Test-Path $LocalKitPath)) {
     $LocalKitPath = Join-Path (Get-Location) ".agents"
 }
@@ -81,6 +83,7 @@ $AddonsData = @{
 }
 
 function Export-AddonSkills([string]$AddonKey) {
+    if ($useGlobalKit) { return }
     $sourceRoot = Join-Path $LocalKitPath "addons\$AddonKey"
     if (-not (Test-Path $sourceRoot)) { return }
 
@@ -188,7 +191,7 @@ function Show-Addon-Details([string]$key) {
         "codegraph" {
             Write-Host "LUA CHON CUA BAN:" -ForegroundColor Cyan
             Write-Host "  [1] Tu dong cai dat CodeGraph MCP Server (Antigravity & Codex)" -ForegroundColor White
-            Write-Host "  [2] Khoi tao chi muc CodeGraph cho du an hien tai (codegraph init -i)" -ForegroundColor White
+            Write-Host "  [2] Khoi tao chi muc CodeGraph cho du an hien tai (codegraph init)" -ForegroundColor White
             Write-Host "  [3] Mo trang GitHub repo cua CodeGraph" -ForegroundColor White
             Write-Host "  [0] Quay lai / Huy" -ForegroundColor DarkGray
             $opt = Read-Host "Nhap lua chon cua ban [0-3] (Mac dinh: 1)"
@@ -205,8 +208,8 @@ function Show-Addon-Details([string]$key) {
                     Write-Host "Hoan tat cau hinh CodeGraph MCP Server!" -ForegroundColor Green
                 }
                 "2" {
-                    Write-Host "Dang khoi tao chi muc CodeGraph: codegraph init -i..." -ForegroundColor Cyan
-                    codegraph init -i
+                    Write-Host "Dang khoi tao chi muc CodeGraph: codegraph init..." -ForegroundColor Cyan
+                    codegraph init
                 }
                 "3" { Start-Process $addon.RepoUrl }
                 default { Write-Host "Da huy thao tac." -ForegroundColor DarkGray }
@@ -278,7 +281,8 @@ function Show-Addon-Details([string]$key) {
                             Write-Host "✅ Đã thêm vault-path: $vaultInput vào AGENTS.md!" -ForegroundColor Green
                         }
                     } else {
-                        Write-Warning "Không tìm thấy file AGENTS.md tại thư mục hiện tại. Hãy chạy 'adk i' trước."
+                        Set-Content -LiteralPath '.\AGENTS.md' -Value "# AGENTS.md`n`n- **vault-path:** $vaultInput" -Encoding utf8
+                        Write-Host "Đã lưu vault-path trong AGENTS.md của dự án." -ForegroundColor Green
                     }
                 }
                 "2" { Start-Process "https://obsidian.md/download" }

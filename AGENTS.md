@@ -9,7 +9,7 @@
 - **project-type:** agent-dev-kit (meta — không phải ứng dụng nghiệp vụ)
 - **display-name:** Agent-Dev-Kit
 - **description:** Bộ công cụ và quy ước giúp AI agent code đúng pattern, giữ quality gates, tích lũy tri thức — nhân bản vào dự án qua thư mục kit (thường mount dưới tên `.agents/`).
-- **agent-system-version:** 0.9.11
+- **agent-system-version:** 0.9.12
 
 ## Phạm vi repo này (tránh nhầm với dự án app)
 
@@ -62,6 +62,7 @@
 - **Always (Ground-Truth First):** Bắt buộc chạy `read_file` kiểm tra mã nguồn và CLI hiện tại TRƯỚC KHI đề xuất giải pháp, thêm cờ (flag), hoặc sửa code. Tuyệt đối không phán đoán dựa trên giả định.
 - **Never (Ponytail Rule — R-MINIMAL-CODE):** Tuyệt đối không tự ý thêm cờ CLI, wrapper, helper hoặc abstraction mới khi chưa có ít nhất 3 ca sử dụng thực tế hoặc chưa có yêu cầu rõ ràng từ người dùng. Đoạn code tốt nhất là đoạn code không phải viết.
 - **Ask First:** Hỏi người dùng trước khi thực hiện hành vi có side effect lớn (commit/push, xóa file hàng loạt, thay đổi kiến trúc cốt lõi).
+- **Artifact Placement:** Tuân thủ quy tắc 3 ngăn trong `rules/global.md` (`.agents/runtime/` cho state/log tự động, `docs/` cho tài liệu có chủ đích, scratch/artifact của host cho nháp/diagram Q&A — không thả file tùy hứng ở root repo).
 
 ## Rule Overrides
 

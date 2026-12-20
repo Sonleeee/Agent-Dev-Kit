@@ -107,6 +107,12 @@ ngắn, liền mạch và dễ kiểm chứng không cần ledger. Khi đã có 
 ### Respect Project Passport [PROTECTED]
 Luôn ưu tiên tuân thủ kiến trúc, conventions và ranh giới an toàn (Always / Never / Ask First) được định nghĩa trong file `AGENTS.md` tại root dự án. Code/test đang chạy thực tế vẫn là ground truth tối cao.
 
+### Artifact & Document Placement [PROTECTED]
+Không tạo thư mục hoặc file tài liệu/diagram tùy hứng ở root repo (như `work/`, `untitled.*`). Phân đúng 3 ngăn:
+1. **`.agents/runtime/` (máy sinh, gitignore):** State/log tự động của hook và tác vụ (`latest-handoff.md`, `session-journal.md`, `<task-id>/execution-contract.md`, `<task-id>/clarify-record.md`, `<task-id>/skill-eval.md`, output tạm của `harvest`).
+2. **`docs/` (tài liệu có chủ đích):** `docs/architecture/`, `docs/plans/`, `docs/research/`, `docs/roadmap/` (lưu dài hạn; tuân theo `.gitignore` của từng repo).
+3. **Scratch/Artifact của host (tài liệu nháp / minh họa Q&A):** Dùng thư mục scratch/artifact do host cấp; không ghi vào root repo.
+
 ---
 
 ## Nhóm 4 — Codebase Exploration [PROTECTED]

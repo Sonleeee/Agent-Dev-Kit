@@ -1,35 +1,36 @@
 ---
 name: adk-visual-blueprint
-description: Trực quan hóa kiến trúc hệ thống kết hợp luồng dữ liệu và trạng thái thực thể (Architecture + Data Flow + Entity State) dạng SVG/HTML tự chứa, 0 dependency.
+description: Vẽ, sửa hoặc xuất sơ đồ kiến trúc, luồng dữ liệu/API, Git, trạng thái, ERD, quy trình và điểm kiểm quyền ABAC. Hỗ trợ Excalidraw, Mermaid, BPMN 2.0, SVG/HTML.
 ---
 
 # Visual Blueprint & Data Architecture — adk-visual-blueprint
 
-## 🎯 Mục tiêu
+## Chọn đầu ra
 
-Giải quyết triệt để sự "mù dữ liệu" của các sơ đồ kiến trúc truyền thống (chỉ vẽ các khối dịch vụ vô hồn). `adk-visual-blueprint` áp dụng phương pháp luận của **Business Analyst (BA)** và **Solution Architect** để đồng thời trực quan hóa:
-1. **Kiến trúc hệ thống (Ai nói chuyện với ai)**.
-2. **Luồng dữ liệu chuyển dịch (Data in Transit - API Endpoint, Payload JSON, DTO)**.
-3. **Trạng thái thực thể lưu trữ (Data at Rest - Bảng CSDL, Entity State Transition)**.
+1. Tôn trọng định dạng người dùng chỉ định, kể cả khi khác gợi ý dưới đây. Khi chỉnh sơ đồ, giữ định dạng nguồn nếu không được yêu cầu chuyển đổi. Phân biệt nguồn với bản xem, ví dụ “Mermaid xuất SVG” cần cả hai. Không đổi đuôi tệp để giả lập chuyển đổi.
+2. Nếu chưa chỉ định, chọn **một sơ đồ** theo mục đích chính. Phân biệt rẽ nhánh nghiệp vụ với lịch sử nhánh Git. Chỉ làm nhiều bản khi được yêu cầu. Hỏi khi các ràng buộc xung đột làm thay đổi kết quả.
 
-Tất cả được xuất thành định dạng **SVG/HTML tự chứa (Self-contained)** trực tiếp bởi Agent mà **không cần cài đặt Node.js runtime, không cần npx hay scripts biên dịch cồng kềnh**.
+| Nhu cầu | Định dạng mặc định | Nguồn và mẫu |
+|---|---|---|
+| Kiến trúc hệ thống, phác kiến trúc, họp, kéo thả, cùng chỉnh | Excalidraw | [Tệp .excalidraw](examples/architecture.excalidraw) |
+| Luồng dữ liệu, API, payload, README, luồng ngắn trong Markdown | Mermaid | [Khối mermaid](examples/README.md#luồng-api) hoặc `.mmd`, dùng `sequenceDiagram` cho thứ tự gọi, `flowchart` cho luồng |
+| Lịch sử Git, nhánh Git, hợp nhất vào main | Mermaid | `gitGraph` trong Markdown hoặc `.mmd`. Đối chiếu lịch sử thật khi có yêu cầu, ghi rõ nếu giả lập |
+| Quy trình nghiệp vụ, ai làm gì, phân vai, chia làn và rẽ nhánh | BPMN | [XML .bpmn 2.0 kèm DI](examples/approval.bpmn) |
+| Xem độc lập, blueprint bốn tầng, trạng thái hoặc ERD chưa chọn định dạng | SVG/HTML | SVG tự chứa, HTML nếu cần tương tác hoặc được chỉ định |
 
----
+3. Lấy tác nhân, điều kiện, payload và trạng thái từ yêu cầu hoặc nguồn đã xác minh. Phân biệt giả định với sự kiện. Dùng dữ liệu mẫu đã loại bí mật. Tư vấn lựa chọn kiến trúc thuộc `adk-system-architect`, PRD thuộc `adk-agile-ba`.
+4. Bàn giao nguồn có thể sửa, nêu công cụ đã kiểm và giới hạn. Nếu thiếu renderer, giữ nguồn đúng định dạng, ghi rõ chưa kết xuất. Không gửi nội dung lên dịch vụ ngoài để xem thử.
 
-## 📐 4 Dạng Sơ Đồ Cốt Lõi Theo Chuẩn BA
+## Kiểm theo định dạng
 
-Agent lựa chọn dạng sơ đồ phù hợp nhất với mục tiêu truyền đạt:
+- **Excalidraw** — mở JSON trong editor. Mỗi khối, nhãn, mũi tên là phần tử chỉnh được. Kiểm ID duy nhất, `containerId` của nhãn, `startBinding`/`endBinding` và `boundElements` hai chiều. Đổi nhãn, kéo khối, lưu và mở lại. Xác nhận đầu dây di chuyển theo khối và không che chữ.
+- **Mermaid** — parse và render chính khối nguồn bằng renderer tương thích nơi nhận. Kiểm SVG có nhãn, payload, phản hồi, nhánh lỗi hoặc lịch sử nhánh đúng. Ghi tên và phiên bản renderer, phân biệt với kiểm thử trực tiếp trên host.
+- **BPMN 2.0** — mô hình hóa start, task, gateway, end theo nghiệp vụ. Dùng lane cho vai trò, sequence flow trong pool, message flow giữa các pool. ID duy nhất, tham chiếu hợp lệ. DI gồm plane, shape với bounds và edge với waypoint. Import vào modeler, sửa, lưu, mở lại, kiểm cảnh báo, lần theo từng đường đến trạng thái cuối. Tách kiểm tra modeler với chạy engine.
+- **ABAC** — BPMN chỉ thể hiện bước kiểm quyền và nhánh theo kết quả. Liên kết mã chính sách tới [bảng quyết định](examples/README.md#pol-01) thể hiện chủ thể, tài nguyên, hành động, môi trường, kết quả và cách xử lý khi thiếu thuộc tính. Permit cho phép thực hiện bước tiếp theo. Kiểm riêng tác động lên dữ liệu. Nếu chỉ hỏi logic quyền, trả bảng thay vì tự thêm quy trình.
 
-```text
-┌────────────────────────────────────────────────────────────────────────────────┐
-│ 1. 4-Layer Service Blueprint  : Toàn cảnh luồng từ UI -> Logic -> API -> DB   │
-│ 2. Data-rich Sequence         : Trình tự gọi tuần tự kèm Payload chi tiết     │
-│ 3. Entity State Machine       : Vòng đời và sự biến đổi trạng thái dữ liệu     │
-│ 4. ERD Data Model             : Cấu trúc bảng, kiểu dữ liệu và khoá quan hệ    │
-└────────────────────────────────────────────────────────────────────────────────┘
-```
+## Bốn góc nhìn dữ liệu
 
----
+Chọn nội dung phù hợp với câu hỏi, độc lập với định dạng bên trên.
 
 ### Dạng 1: 4-Layer Service Blueprint (Khuyên dùng cho tính năng mới)
 Phân rã một nghiệp vụ thành 4 tầng rõ rệt:
@@ -69,7 +70,7 @@ Mô tả các thực thể dữ liệu với định dạng bảng rõ ràng:
 
 ## 🎨 Quy Chuẩn Thẩm Mỹ & Kỹ Thuật SVG / HTML
 
-Mọi sơ đồ do Agent sinh ra phải tuân thủ chuẩn thẩm mỹ **Editorial Design** (không bóng mờ mờ mịt, không màu sắc lòe loẹt):
+Bản SVG/HTML do agent tự vẽ phải tuân thủ chuẩn thẩm mỹ **Editorial Design** (không bóng mờ mờ mịt, không màu sắc lòe loẹt):
 
 1. **Bảng màu chuẩn mực:**
    - Nền: Sáng (`#FFFFFF`) hoặc Tối nhẹ (`#0F172A`).
@@ -85,14 +86,8 @@ Mọi sơ đồ do Agent sinh ra phải tuân thủ chuẩn thẩm mỹ **Editor
 
 ---
 
-## 📂 Quy Ước Lưu Trữ
+## Lưu và bàn giao
 
-- Lưu sơ đồ vào thư mục:
-  ```
-  docs/architecture/<tên-nghiệp-vụ>-blueprint.svg
-  ```
-  *(hoặc `.html` nếu cần tương tác cuộn/tooltip nhẹ)*.
-- Liên kết đường dẫn file sơ đồ trực tiếp vào:
-  - Bản kế hoạch (`docs/plans/...` hoặc kế hoạch từ `adk-solution-planning`).
-  - Hợp đồng thực thi (`execution-contract.md`).
-  - Báo cáo thẩm định (`adk-code-review`) hoặc Pull Request summary.
+- Với minh họa hỏi đáp, trả trực tiếp hoặc dùng scratch của host. Với tài liệu dự án cần lưu, dùng đường dẫn được chỉ định hoặc `docs/architecture/<nghiệp-vụ>.<đuôi>`. Nhúng Mermaid ngay trong tài liệu nếu phù hợp.
+- Liên kết từ board, kế hoạch, PRD hoặc báo cáo liên quan khi có yêu cầu. Chỉ đưa bản xem riêng khi cần, kiểm mở ngoại tuyến và đường dẫn tương đối.
+- [Ví dụ duyệt đơn và các câu gọi](examples/README.md) · [Xem ba bản xuất](examples/index.html). Chỉ đọc mẫu cần dùng.

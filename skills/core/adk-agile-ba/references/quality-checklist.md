@@ -21,4 +21,5 @@ Rà soát nhanh trước khi xuất PRD, User Story và Acceptance Criteria:
 ## 3. Acceptance Criteria (Gherkin) & Diagram
 - [ ] Mỗi Story có ít nhất 1 **Happy Path** và các **Unhappy / Edge Cases** trọng yếu (empty state, quá tải, phân quyền, lỗi dữ liệu).
 - [ ] Dùng đúng cấu trúc `Given` (tiền điều kiện cụ thể) — `When` (hành động kích hoạt) — `Then` (kết quả quan sát/đo lường được).
-- [ ] Luồng nghiệp vụ hoặc tương tác hệ thống có sơ đồ **Mermaid** (`graph TD` / `sequenceDiagram`) đi kèm trong PRD.
+- [ ] PRD có sơ đồ đúng định dạng yêu cầu hoặc mục đích, mặc định một hình. Nguồn chỉnh sửa được nhúng hoặc liên kết, nêu rõ đã kiểm bằng công cụ nào và phần chưa kiểm.
+- [ ] Nếu có ABAC, mã chính sách, nhánh cho phép/từ chối và trạng thái sau xử lý khớp bảng quyết định và AC, kể cả khi thiếu thuộc tính.

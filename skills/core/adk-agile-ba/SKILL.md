@@ -4,7 +4,7 @@ description: |
   Kỹ năng Agile BA/PO phục vụ phân tích yêu cầu thô để lập PRD, tính điểm RICE,
   bẻ Epic thành User Stories chuẩn INVEST và AC Gherkin (Given-When-Then).
   Tích hợp kỹ thuật 5 Whys Elicitation để bóc tách yêu cầu tiềm ẩn.
-  Bắt buộc mô hình hóa sơ đồ bằng Mermaid.
+  Minh họa PRD theo định dạng được yêu cầu và mục đích sử dụng.
 ---
 
 # Agile Business Analysis — adk-agile-ba
@@ -34,9 +34,8 @@ Giúp PO/BA tự động hóa quá trình phân tích nghiệp vụ, làm mịn 
 
 ### Bước 2: Thiết lập PRD & Phác thảo Quy trình
 *   Tạo tài liệu PRD (Product Requirements Document).
-*   **BẮT BUỘC vẽ sơ đồ nghiệp vụ:** Sử dụng **Mermaid** trực tiếp trong Markdown. Không vẽ bằng JSON Canvas.
-    - Dùng `graph TD` cho quy trình nghiệp vụ.
-    - Dùng `sequenceDiagram` cho luồng tương tác hệ thống.
+*   Minh họa PRD theo `adk-visual-blueprint`. Ưu tiên định dạng được yêu cầu. Mặc định một sơ đồ, nhúng Mermaid cho luồng ngắn trong Markdown hoặc liên kết nguồn BPMN khi cần phân vai và mô hình hóa quy trình. Dùng Excalidraw cho thảo luận kéo thả, SVG/HTML để xem độc lập.
+*   Khi có ABAC, dẫn từ bước kiểm quyền sang bảng quyết định theo mã chính sách. Viết AC riêng cho kết quả phân quyền và trạng thái sau xử lý.
 
 ### Bước 3: Tính điểm RICE để ưu tiên tính năng
 Lập bảng tính RICE Score cho các tính năng đề xuất:

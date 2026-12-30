@@ -2,7 +2,7 @@
 name: adk-tech-translator
 description: |
   Kỹ năng dịch các vấn đề kỹ thuật phức tạp (Database, API, Refactoring) thành ngôn ngữ nghiệp vụ trực quan.
-  Sử dụng sơ đồ Mermaid và bảng so sánh để PM/PO dễ hiểu tác động của thay đổi kỹ thuật.
+  Sử dụng sơ đồ theo mục đích và bảng so sánh để PM/PO dễ hiểu tác động của thay đổi kỹ thuật.
 ---
 
 # Technical Translator — adk-tech-translator
@@ -25,8 +25,8 @@ Giúp kết nối khoảng cách giao tiếp giữa Đội ngũ Phát triển (D
     - *Database Index* -> *Mục lục giúp tìm kiếm phiếu cân nhanh hơn*.
     - *Refactoring* -> *Sắp xếp lại cấu trúc bên trong hệ thống để dễ nâng cấp*.
 
-### Bước 3: Minh họa bằng Mermaid & Bảng So Sánh
-*   **Bắt buộc vẽ sơ đồ Mermaid** trực quan hóa sự khác biệt (trước và sau khi đổi, hoặc luồng dữ liệu).
+### Bước 3: Minh họa và so sánh tác động
+*   Minh họa thay đổi theo `adk-visual-blueprint`. Ưu tiên định dạng được yêu cầu. Mặc định một sơ đồ, dùng Mermaid trong Markdown cho luồng dữ liệu, Excalidraw để cùng chỉnh kiến trúc, BPMN cho quy trình phân vai hoặc SVG/HTML để xem độc lập.
 *   Sử dụng bảng so sánh tác động nghiệp vụ (Impact Matrix).
 
 ---

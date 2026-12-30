@@ -32,11 +32,13 @@
 
 ## 👁️ 3. Thư viện Trực quan hóa (Visual Blueprints & Architecture Artifacts)
 
-| Tên sơ đồ | Dạng biểu diễn | Phạm vi nghiệp vụ | Đường dẫn Artifact |
-|---|---|---|---|
-| `Checkout Flow` | 4-Layer Service Blueprint | Toàn bộ luồng thanh toán | [Xem SVG](file:///docs/architecture/checkout-blueprint.svg) |
-| `Order State Machine` | Entity Lifecycle | Vòng đời đơn hàng | [Xem SVG](file:///docs/architecture/order-state-blueprint.svg) |
-| `Design System Spec` | UI Design Identity | Hợp đồng giao diện & Tokens | [Xem DESIGN.md](file:///DESIGN.md) |
+Ưu tiên định dạng yêu cầu. Chỉ giữ dòng tương ứng với sơ đồ đã tạo, thay đường dẫn tương đối theo vị trí thực tế của board. Nguồn có thể là một khối Mermaid trong README. Chỉ liên kết bản xem riêng khi đã xuất.
+
+| Nghiệp vụ | Mục đích | Nguồn chỉnh sửa được | Bản xem | Đã kiểm / còn thiếu |
+|---|---|---|---|---|
+| Duyệt đơn | Phân vai và rẽ nhánh theo [POL-01](docs/architecture/README.md#pol-01) | [BPMN](docs/architecture/approval.bpmn) | [HTML](docs/architecture/index.html) | <modeler, phiên bản, kết quả> |
+| Thanh toán | Blueprint bốn tầng | [SVG](docs/architecture/checkout-blueprint.svg) | Mở trực tiếp | <kết quả> |
+| Giao diện | Design tokens | [DESIGN.md](DESIGN.md) | Mở trực tiếp | <kết quả> |
 
 ---
 

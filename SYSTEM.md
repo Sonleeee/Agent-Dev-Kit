@@ -136,6 +136,8 @@ thay đổi phạm vi yêu cầu của user.
 | Bug chưa rõ nguyên nhân hoặc nhiều layer | `adk-systematic-debugging`; bug hiển nhiên, phạm vi hẹp thì sửa trực tiếp |
 | Mục tiêu nghiệp vụ chưa rõ và user muốn chốt yêu cầu | `adk-business-discovery` |
 | PRD, Epic, Stories hoặc AC | `adk-agile-ba` |
+| Tư vấn kiến trúc, lựa chọn pattern | `adk-system-architect` |
+| Vẽ, sửa hoặc xuất sơ đồ kiến trúc, dữ liệu, Git hay quy trình | `adk-visual-blueprint`. Ưu tiên định dạng yêu cầu, mặc định một sơ đồ theo mục đích (Excalidraw, Mermaid, BPMN, SVG/HTML). Đề bài PRD hoặc giải thích kỹ thuật vẫn do `adk-agile-ba` hoặc `adk-tech-translator` phụ trách. |
 | User muốn plan riêng hoặc task nhiều nhánh/rủi ro | `adk-solution-planning`; `adk-sdd` cho thiết kế rủi ro cao |
 | User yêu cầu review độc lập | `adk-code-review` |
 | User yêu cầu test strategy/scenario/test authoring | `adk-test-strategy`, `adk-scenario-generator`, `adk-test-authoring`; TDD vẫn diễn ra trong task sửa code |
